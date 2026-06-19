@@ -1,0 +1,29 @@
+\section{Migracion de ejemplos Excel a Python}
+
+\subsection{Criterio de migracion}
+Cada hoja Excel se ha traducido a una funcion reutilizable y, cuando aporta una practica completa, a un script ejecutable. La idea es conservar la logica pedagogica de Excel - columnas, formulas y parametros visibles - pero ganar reproducibilidad mediante semillas aleatorias, tests y salidas versionables.
+
+\begin{longtable}{p{0.34\textwidth}p{0.28\textwidth}p{0.28\textwidth}}
+\toprule
+Archivo Excel & Idea matematica & Script o funcion Python \\
+\midrule
+\endhead
+\texttt{delta\_t camino aleatorio (camino browniano 1).xlsx} & Camino aleatorio reescalado con saltos $\pm\sqrt{\Delta t}$ & \texttt{simulate\_rescaled\_random\_walk}, \texttt{m02\_03\_brownian\_poisson.py} \\
+\texttt{simulacion browniano con normales.xlsx} & Browniano por incrementos normales $\sqrt{\Delta t}Z$ & \texttt{simulate\_brownian\_motion} \\
+\texttt{browniano 2D.xlsx} & Brownianos correlados por combinacion lineal de normales & \texttt{simulate\_correlated\_brownian\_2d} \\
+\texttt{poisson simulando tiempos entre saltos...xlsx} & Poisson desde interarribos exponenciales & \texttt{simulate\_poisson\_interarrivals} \\
+\texttt{integral estocastica.xlsx} & Sumas de Ito e histogramas de $\int t dW$ y $\int W dW$ & \texttt{simulate\_integral\_t\_dW}, \texttt{simulate\_integral\_W\_dW} \\
+\texttt{sorteo cadena markov discreta.xlsx} & Sorteo de transiciones con matriz acumulada & \texttt{simulate\_markov\_chain} \\
+\texttt{Ejercicio 1 Examen Continuos.xlsx} & Puente Browniano por condicionamiento & \texttt{brownian\_bridge\_from\_motion}, \texttt{m02\_04\_brownian\_bridge.py} \\
+\texttt{Ejercicio 2 Examen Continuos.xlsx} & Heston y call europea por Monte Carlo & \texttt{heston\_call\_mc}, \texttt{m02\_07\_heston\_call.py} \\
+\bottomrule
+\end{longtable}
+
+\subsection{Buenas practicas al pasar de Excel a Python}
+\begin{enumerate}
+\item Sustituir \texttt{RAND()} y \texttt{NORMSINV(RAND())} por un generador \texttt{numpy.random.default\_rng(seed)}.
+\item Separar parametros de simulacion de la logica matematica.
+\item Vectorizar trayectorias para evitar bucles innecesarios.
+\item Guardar graficos en \texttt{outputs/} y no depender de calculos manuales en celdas.
+\item Anadir tests: dimensiones, condiciones iniciales, filas de matrices de transicion y formulas teoricas basicas.
+\end{enumerate}

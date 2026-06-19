@@ -1,0 +1,10 @@
+[project]
+name = "ingmat-optimlib"
+version = "0.1.0"
+description = "Libreria docente de optimizacion en Python para IngMat"
+requires-python = ">=3.9"
+dependencies = ["numpy"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

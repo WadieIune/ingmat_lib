@@ -1,0 +1,54 @@
+\section{Tema 6: Cálculo de la densidad de una EDA}
+
+\subsection{Objetivo}
+La media y la varianza pueden ser insuficientes para describir una solución aleatoria. La 1-FDP \(f_{X(t)}(x)\) da una descripción probabilística completa de la solución en cada instante. El tema desarrolla dos métodos: transformación de vectores aleatorios y Liouville-Gibbs.
+
+\subsection{Método de transformación de vectores}
+Supongamos que la solución de un PVIA se escribe como
+\[
+X(t)=h(t,U_1,\ldots,U_n),
+\]
+donde \(\mathbf U\) agrupa las variables aleatorias de entrada con densidad conjunta conocida. Se define
+\[
+V_1=X(t),\qquad V_i=U_i\ (i\ge 2),
+\]
+se calcula la inversa \(\mathbf U=\mathbf s(\mathbf V)\), el jacobiano y se marginaliza:
+\[
+f_{X(t)}(x)=\int f_{\mathbf U}(\mathbf s(x,v_2,\ldots,v_n))
+\left|\det\left(\frac{\partial \mathbf s}{\partial \mathbf v}\right)\right|\,dv_2\cdots dv_n.
+\]
+
+\subsection{Ejemplo Riccati}
+Para
+\[
+X'(t)=-aX(t)^2,\\quad X(0)=X_0,
+\]
+la solución es
+\[
+X(t)=\frac{X_0}{1+aX_0t}.
+\]
+La inversa es \(X_0=x/(1-axt)\), luego
+\[
+f_{X(t)}(x)=f_{X_0}\!\left(\frac{x}{1-axt}\right)\frac{1}{(1-axt)^2}.
+\]
+
+\subsection{Método de Liouville-Gibbs}
+Para el PVIA vectorial
+\[
+\dot{\mathbf X}(t)=\mathbf g(t,\mathbf X(t)),\qquad \mathbf X(t_0)=\mathbf X_0,
+\]
+la densidad \(f(t,\mathbf x)\) satisface la EDP determinista
+\[
+\frac{\partial f}{\partial t}+\sum_{j=1}^n \frac{\partial(fg_j)}{\partial x_j}=0.
+\]
+Si \(\mathbf h(t,\mathbf x_0)\) es el flujo de soluciones,
+\[
+f_{\mathbf X(t)}(\mathbf x)=\left(f_0(\mathbf x_0)
+\exp\left\{-\int_{t_0}^t \nabla_{\mathbf x}\cdot \mathbf g(\tau,\mathbf h(\tau,\mathbf x_0))\,d\tau\right\}\right)_{\mathbf x_0=\mathbf h^{-1}(t,\mathbf x)}.
+\]
+
+\subsection{Script asociado}
+\begin{itemize}
+\item \texttt{examples/tema06\_densidad\_riccati.py}: compara la 1-FDP teórica de Riccati con un histograma Monte Carlo.
+\item Funciones de librería: \texttt{riccati\_solution}, \texttt{riccati\_density}, \texttt{logistic\_density}.
+\end{itemize}

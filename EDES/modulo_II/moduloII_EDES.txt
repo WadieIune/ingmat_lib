@@ -1,0 +1,28 @@
+IngMat-EDES-Library/
+├── src/
+│   ├── calculo_estocasticos_finanzas/
+│   │   ├── __init__.py
+│   │   ├── discrete.py
+│   │   ├── continuous.py
+│   │   ├── ito.py
+│   │   ├── models.py
+│   │   ├── brownian.py
+│   │   └── poisson.py
+│   └── ingmat_edas/calculo_estocastico_finanzas/
+├── examples/modulo02_finanzas/
+│   ├── m02_01_random_walk_markov.py
+│   ├── m02_02_markov_ratings_default.py
+│   ├── m02_03_brownian_poisson.py
+│   ├── m02_04_brownian_bridge.py
+│   ├── m02_05_integrales_ito.py
+│   ├── m02_06_black_scholes_girsanov.py
+│   ├── m02_07_heston_call.py
+│   └── m02_08_vasicek_mle.py
+├── docs/latex/modulo02_finanzas/
+│   ├── main.tex
+│   ├── m02_01_procesos_discretos.tex
+│   ├── m02_02_procesos_continuos.tex
+│   ├── m02_03_integral_ito.tex
+│   ├── m02_04_finanzas_modelos.tex
+│   └── m02_05_excel_a_python.tex
+└── docs/excel_migrations/README.md

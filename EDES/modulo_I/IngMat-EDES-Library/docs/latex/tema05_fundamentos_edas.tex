@@ -1,0 +1,41 @@
+\section{Tema 5: Fundamentos de ecuaciones diferenciales aleatorias}
+
+\subsection{Objetivo}
+Una EDA modela ecuaciones diferenciales en las que la incertidumbre aparece en condiciones iniciales, parámetros o términos fuente. Para estudiar sus soluciones se usan procesos estocásticos y, frecuentemente, análisis en media cuadrática.
+
+\subsection{Continuidad en media cuadrática}
+Sea \(X(t)\) un 2-PE. Es continuo en media cuadrática en \(t\) si
+\[
+\lim_{s\to t}\mathbb E[(X(s)-X(t))^2]=0.
+\]
+Una caracterización útil es: \(X(t)\) es continuo en MC en \(t\) si y solo si su función de correlación \(\Gamma_X(t_1,t_2)\) es continua en \((t,t)\).
+
+\subsection{Diferenciabilidad en media cuadrática}
+La derivada en MC se define como el límite
+\[
+\dot X(t)=\lim_{h\to 0}\frac{X(t+h)-X(t)}{h}
+\]
+en norma de media cuadrática, si existe. Una condición en términos de \(\Gamma_X\) es la existencia finita de
+\[
+\lim_{\tau,\tau'\to 0}
+\frac{\Gamma_X(t+\tau,t+\tau')-\Gamma_X(t+\tau,t)-\Gamma_X(t,t+\tau')+\Gamma_X(t,t)}{\tau\tau'}.
+\]
+
+\subsection{Integrabilidad en media cuadrática}
+Para \(Y(u)=\int_a^b f(t,u)X(t)\,dt\), la integral existe en MC si la doble integral determinista
+\[
+\int_a^b\int_a^b f(t,u)f(s,u)\Gamma_X(t,s)\,dt\,ds
+\]
+existe y es finita.
+
+\subsection{Ejemplo}
+Para \(Z(t)=Ct+D\), con \(C\) y \(D\) no correlacionadas,
+\[
+\Gamma_Z(t,s)=\mathbb E[C^2]ts+\mathbb E[CD](t+s)+\mathbb E[D^2].
+\]
+Si \(C,D\) tienen segundos momentos finitos, \(\Gamma_Z\) es polinómica y, por tanto, continua. Además \(Z'(t)=C\) en MC.
+
+\subsection{Script asociado}
+\begin{itemize}
+\item \texttt{examples/tema05\_media\_cuadratica.py}: construye \(\Gamma_Z\) y verifica numéricamente la derivada en MC para \(Z(t)=Ct+D\).
+\end{itemize}

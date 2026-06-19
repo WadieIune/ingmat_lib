@@ -1,0 +1,6 @@
+numpy
+pytest
+# Opcional para solve_linprog:
+# scipy
+# Opcional para solve_lagrange_sympy:
+# sympy

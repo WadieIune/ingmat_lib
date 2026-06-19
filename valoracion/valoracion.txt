@@ -1,0 +1,28 @@
+ingmat_finance_github/
+├── docs/
+│   └── modulo_1_2_1.tex
+├── src/
+│   └── ingmat_finance/
+│       ├── valuation/
+│       │   ├── payoffs.py
+│       │   ├── black_scholes.py
+│       │   ├── black.py
+│       │   ├── binomial.py
+│       │   ├── monte_carlo.py
+│       │   └── implied.py
+│       │   ├── heston.py          # Modelo Heston con volatilidad estocástica
+│       │   ├── merton_jump.py     # Modelo Merton Jump Diffusion
+│       │   ├── greeks.py          # Griegas analíticas y numéricas
+│       │   └── vol_smile.py       # Sonrisa de volatilidad, interpolación y SVI raw
+│       └── risk/
+│           ├── var.py
+│           ├── bonds.py
+│           └── backtesting.py
+├── examples/
+├── tests/
+├── pyproject.toml
+├── README.md
+└── LICENSE
+
+
+

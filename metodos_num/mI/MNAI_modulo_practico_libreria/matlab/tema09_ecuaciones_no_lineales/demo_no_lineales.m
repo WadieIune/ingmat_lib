@@ -1,0 +1,24 @@
+%% DEMO_NO_LINEALES
+clear; clc;
+f = @(x) cos(x)-x;
+df = @(x) -sin(x)-1;
+d2f = @(x) -cos(x);
+tol=1e-14; maxiter=40; x0=1;
+[rN,itN,pN] = newton_escalar(f,df,x0,tol,maxiter);
+[rS,itS,pS] = steffensen(f,x0,tol,maxiter);
+[rH,itH,pH] = halley(f,df,d2f,x0,tol,maxiter);
+[rK,itK,pK] = king(f,df,x0,0,tol,maxiter);
+[rTr,itTr,pTr] = trapecios_no_lineal(f,df,x0,tol,maxiter);
+[rPm,itPm,pPm] = punto_medio_no_lineal(f,df,x0,tol,maxiter);
+[rSi,itSi,pSi] = simpson_no_lineal(f,df,x0,tol,maxiter);
+[rTb,itTb,pTb] = traub_no_lineal(f,df,x0,tol,maxiter);
+[rJa,itJa,pJa] = jarratt_no_lineal(f,df,x0,tol,maxiter);
+fprintf('Newton:     raiz %.15f it %d ACOC %.4f\n', rN, itN, pN(end));
+fprintf('Steffensen: raiz %.15f it %d ACOC %.4f\n', rS, itS, pS(end));
+fprintf('Halley:     raiz %.15f it %d ACOC %.4f\n', rH, itH, pH(end));
+fprintf('Ostrowski:  raiz %.15f it %d ACOC %.4f\n', rK, itK, pK(end));
+fprintf('Trapecios:  raiz %.15f it %d ACOC %.4f\n', rTr, itTr, pTr(end));
+fprintf('P. Medio:   raiz %.15f it %d ACOC %.4f\n', rPm, itPm, pPm(end));
+fprintf('Simpson:    raiz %.15f it %d ACOC %.4f\n', rSi, itSi, pSi(end));
+fprintf('Traub:      raiz %.15f it %d ACOC %.4f\n', rTb, itTb, pTb(end));
+fprintf('Jarratt:    raiz %.15f it %d ACOC %.4f\n', rJa, itJa, pJa(end));

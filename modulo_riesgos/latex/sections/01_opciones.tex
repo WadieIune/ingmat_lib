@@ -1,0 +1,170 @@
+\section{Riesgos en carteras de opciones}
+
+\subsection{Libros de opciones y productos estructurados}
+
+En tesorer\'ia, los libros de opciones suelen separarse por subyacente: equity, FX, tipos de inter\'es y commodities. Adem\'as de cotizar opciones para clientes, las mesas reciben las opciones embebidas en productos estructurados. Un producto estructurado puede verse como la combinaci\'on de una pata de renta fija o dep\'osito y una o varias patas derivadas.
+
+El emisor de un estructurado descompone los riesgos por mesa: la parte de tipos se gestiona en la mesa de tipos, las opciones se gestionan en la mesa de opciones correspondiente y el riesgo de cr\'edito se monitoriza de forma separada. En la pr\'actica, los riesgos relevantes del emisor incluyen:
+\begin{itemize}
+  \item riesgo de tipo de inter\'es y descuento;
+  \item riesgo de subyacente o delta;
+  \item riesgo de convexidad o gamma;
+  \item riesgo de volatilidad o vega;
+  \item riesgo de sonrisa/superficie de volatilidad: vanna, vomma/volga;
+  \item riesgo de correlaci\'on en estructuras multi-subyacente.
+\end{itemize}
+
+\subsection{Valoraci\'on Black-Scholes generalizada}
+
+Para una opci\'on europea con spot $S$, strike $K$, vencimiento $T$, tipo libre de riesgo $r$, volatilidad $\sigma$ y coste de carry $b$, el modelo Black-Scholes generalizado define
+\begin{align}
+  d_1 &= \frac{\ln(S/K)+(b+\tfrac{1}{2}\sigma^2)T}{\sigma\sqrt{T}}, \\
+  d_2 &= d_1 - \sigma\sqrt{T}.
+\end{align}
+
+El valor de una call y una put europeas es
+\begin{align}
+  C &= S e^{(b-r)T} N(d_1) - K e^{-rT} N(d_2), \\
+  P &= K e^{-rT} N(-d_2) - S e^{(b-r)T} N(-d_1),
+\end{align}
+donde $N(\cdot)$ es la funci\'on de distribuci\'on de una normal est\'andar.
+
+Para acciones con dividendo continuo $q$, se suele usar $b=r-q$ y, por tanto, $e^{(b-r)T}=e^{-qT}$. Para divisas, una convenci\'on habitual es $b=r_d-r_f$, donde $r_d$ es el tipo dom\'estico y $r_f$ el tipo extranjero.
+
+\subsection{Put-call parity}
+
+La paridad put-call permite obtener el precio de una put a partir de una call o viceversa:
+\begin{equation}
+  C - P = S e^{(b-r)T} - K e^{-rT}.
+\end{equation}
+Equivalentemente,
+\begin{equation}
+  P = C + K e^{-rT} - S e^{(b-r)T}.
+\end{equation}
+Si la paridad no se cumple para instrumentos comparables, aparecer\'ia una oportunidad de arbitraje te\'orica, salvo por costes de transacci\'on, bid-ask, restricciones de financiaci\'on o diferencias contractuales.
+
+\subsection{Griegas de primer orden}
+
+Las griegas miden la sensibilidad local del precio de una opci\'on ante cambios en sus factores de riesgo. Si $V=V(t,S,\sigma,r)$, las principales son:
+
+\begin{longtable}{p{0.17\textwidth}p{0.12\textwidth}p{0.27\textwidth}p{0.34\textwidth}}
+\toprule
+Griega & S\'imbolo & Factor & Interpretaci\'on \\
+\midrule
+Delta & $\Delta$ & Spot & Cambio aproximado de la prima ante una unidad de cambio en $S$. \\
+Gamma & $\Gamma$ & Spot & Cambio de la delta ante una unidad de cambio en $S$; mide convexidad. \\
+Vega & $\mathcal{V}$ & Volatilidad & Cambio de la prima ante una unidad de cambio en $\sigma$. \\
+Theta & $\Theta$ & Tiempo & Cambio del valor por el paso del tiempo. \\
+Rho & $\rho$ & Tipo de inter\'es & Cambio de la prima ante cambios en $r$. \\
+\bottomrule
+\end{longtable}
+
+Para una call europea con dividendos continuos $q$, las griegas b\'asicas son
+\begin{align}
+  \Delta_C &= e^{-qT}N(d_1), \\
+  \Gamma &= \frac{e^{-qT}\varphi(d_1)}{S\sigma\sqrt{T}}, \\
+  \mathcal{V} &= S e^{-qT}\varphi(d_1)\sqrt{T}, \\
+  \rho_C &= KT e^{-rT}N(d_2),
+\end{align}
+donde $\varphi(\cdot)$ es la densidad normal est\'andar. Para la put,
+\begin{align}
+  \Delta_P &= e^{-qT}\left(N(d_1)-1\right), \\
+  \rho_P &= -KT e^{-rT}N(-d_2).
+\end{align}
+
+\subsection{Griegas de segundo y tercer orden}
+
+En libros de opciones, especialmente con ex\'oticas, strikes alejados o sonrisas de volatilidad, no basta con controlar $\Delta$, $\Gamma$ y $\mathcal{V}$. Tambi\'en se monitorizan griegas cruzadas y de orden superior:
+
+\begin{longtable}{p{0.2\textwidth}p{0.28\textwidth}p{0.42\textwidth}}
+\toprule
+Griega & Definici\'on conceptual & Uso de gesti\'on \\
+\midrule
+Vanna & $\partial^2 V/(\partial S\partial \sigma)$ & Interacci\'on entre movimientos de spot y volatilidad. \\
+Vomma / Volga & $\partial^2 V/\partial \sigma^2$ & Convexidad frente a volatilidad. \\
+Charm & $\partial \Delta/\partial t$ & Decaimiento temporal de la delta. \\
+Speed & $\partial \Gamma/\partial S$ & Cambio de gamma ante spot. \\
+Color & $\partial \Gamma/\partial t$ & Decaimiento temporal de gamma. \\
+Zomma & $\partial \Gamma/\partial \sigma$ & Sensibilidad de gamma a volatilidad. \\
+\bottomrule
+\end{longtable}
+
+Estas griegas son relevantes cuando el libro no est\'a s\'olo expuesto a un desplazamiento peque\~no del spot, sino a movimientos conjuntos de spot, volatilidad, tiempo, curva y correlaciones.
+
+\subsection{Descomposici\'on de P\&L mediante Taylor}
+
+La base de la atribuci\'on de P\&L por griegas es la expansi\'on de Taylor. Para una opci\'on $V(t,S,\sigma,r)$:
+\begin{equation}
+  dV \approx
+  \frac{\partial V}{\partial S}dS
+  +\frac{1}{2}\frac{\partial^2 V}{\partial S^2}(dS)^2
+  +\frac{\partial V}{\partial \sigma}d\sigma
+  +\frac{\partial V}{\partial t}dt
+  +\frac{\partial V}{\partial r}dr.
+\end{equation}
+
+Con notaci\'on de griegas:
+\begin{equation}
+  \PnL_{opcion} \approx
+  \Delta\,dS
+  +\frac{1}{2}\Gamma(dS)^2
+  +\mathcal{V}\,d\sigma
+  +\Theta\,dt
+  +\rho\,dr
+  +\text{t\'erminos de orden superior}.
+\end{equation}
+
+Esta expresi\'on permite separar el resultado diario en componentes:
+\begin{align}
+  \PnL_{\Delta} &= \Delta\,dS, \\
+  \PnL_{\Gamma} &= \frac{1}{2}\Gamma(dS)^2, \\
+  \PnL_{Vega} &= \mathcal{V}\,d\sigma, \\
+  \PnL_{\Theta} &= \Theta\,dt, \\
+  \PnL_{\rho} &= \rho\,dr.
+\end{align}
+
+Una posici\'on larga en opciones suele tener gamma positiva, vega positiva y theta negativa. Una posici\'on vendida suele tener gamma negativa, vega negativa y theta positiva. Esta intuici\'on es clave para conectar el trading de volatilidad con el control de VaR.
+
+\subsection{VaR delta-normal y delta-gamma}
+
+Si la cartera depende de un factor $S$ y el retorno del subyacente es aproximadamente normal,
+\begin{equation}
+  \frac{dS}{S}\sim \N(\mu,\sigma_S^2),
+\end{equation}
+la aproximaci\'on delta-normal considera s\'olo el primer t\'ermino:
+\begin{equation}
+  \PnL \approx \Delta\,dS.
+\end{equation}
+En t\'erminos de delta monetaria, $ESP=\Delta S$, se puede escribir
+\begin{equation}
+  \PnL \approx ESP\cdot R_S.
+\end{equation}
+
+La aproximaci\'on delta-gamma incorpora convexidad:
+\begin{equation}
+  \PnL \approx \Delta S R_S + \frac{1}{2}\Gamma S^2 R_S^2.
+\end{equation}
+El VaR puede calcularse simulando $R_S$ y tomando el percentil de la distribuci\'on resultante de $\PnL$, sin revaluar completamente la opci\'on. Esta aproximaci\'on es r\'apida, pero es local: puede fallar para movimientos grandes, opciones muy OTM/ITM, barreras, discontinuidades o volatilidades muy cambiantes.
+
+\subsection{Ejemplo Python}
+
+La implementaci\'on base est\'a en \texttt{../code/risk\_options.py}. El siguiente fragmento muestra el flujo de uso:
+
+\begin{lstlisting}
+from risk_options import VanillaOption, portfolio_greeks, taylor_pnl, option_var_delta_gamma_mc
+
+book = [
+    VanillaOption(S=100, K=100, T=30/365, r=0.02, sigma=0.20,
+                  q=0.0, option_type="call", quantity=50),
+    VanillaOption(S=100, K=95, T=60/365, r=0.02, sigma=0.22,
+                  q=0.0, option_type="put", quantity=-30),
+]
+
+greeks = portfolio_greeks(book)
+pnl_approx = taylor_pnl(greeks, dS=1.5, dvol=0.02, dt=1/365, dr=0.0001)
+var_dg = option_var_delta_gamma_mc(book, confidence=0.99, n_sims=100000)
+
+print(greeks)
+print(pnl_approx)
+print(var_dg)
+\end{lstlisting}

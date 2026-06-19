@@ -1,0 +1,397 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\geometry{margin=2.5cm}
+\hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue, citecolor=blue}
+
+\title{M\'odulo 1.2.1\\Valoraci\'on de derivados financieros: fundamentos te\'oricos}
+\author{IngMat-Library}
+\date{Versi\'on 0.1}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\PhiN}{\Phi}
+\newcommand{\dd}{\mathrm{d}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Este documento recoge la parte te\'orica del M\'odulo 1.2.1 de valoraci\'on de derivados financieros. El hilo conductor es la valoraci\'on por ausencia de arbitraje: activos b\'asicos, numerario, probabilidad de valoraci\'on, carteras replicantes, arboles binomiales, modelo lognormal, Black-Scholes, marco Black para equity, tipos y FX, y una extensi\'on final hacia VaR y riesgo de mercado. La implementaci\'on asociada se deja preparada en la librer\'ia Python del proyecto.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{Identificaci\'on del m\'odulo}
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Elemento & Descripci\'on \\
+\midrule
+M\'odulo general & M\'odulo 1. Valoraci\'on de activos financieros \\
+Subm\'odulo & 1.2.1. Valoraci\'on de derivados: fundamentos te\'oricos \\
+Naturaleza & Te\'orico, anal\'itico y financiero \\
+Enfoque & Ausencia de arbitraje, replicaci\'on, arboles, Black-Scholes y Black \\
+Continuaci\'on natural & 1.2.2. Implementaci\'on pr\'actica en Python \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+El eje central es que un modelo de valoraci\'on certificado debe contener activos b\'asicos, numerario, escenarios y una probabilidad de valoraci\'on bajo la cual los precios expresados en unidades del numerario sean martingalas. Si un derivado paga $X_T$ en $T$, su valor te\'orico se expresa como
+\[
+X_0=N(0)\,\E^{\Q}\left[\frac{X_T}{N(T)}\right].
+\]
+Esta f\'ormula no pretende estimar la probabilidad hist\'orica de los escenarios, sino fijar el precio compatible con ausencia de arbitraje.
+
+\section{Objetivo general}
+
+Comprender el marco te\'orico que permite valorar derivados financieros mediante ausencia de arbitraje, carteras replicantes, valoraci\'on neutral al riesgo, arboles binomiales, movimiento browniano geom\'etrico y f\'ormulas cerradas de Black-Scholes y Black para distintos mercados.
+
+\section{Resultados de aprendizaje}
+
+Al finalizar el m\'odulo, el estudiante deber\'a ser capaz de:
+\begin{enumerate}[label=\arabic*.]
+\item Explicar qu\'e significa valorar un instrumento financiero.
+\item Distinguir valoraci\'on de flujos ciertos, valoraci\'on estad\'istica y valoraci\'on por replicaci\'on.
+\item Identificar subyacente, vencimiento, strike, prima, call, put, forward, futuro y posiciones largas/cortas.
+\item Construir funciones de pago, beneficio y p\'erdida.
+\item Formular estrategias sint\'eticas con futuros, calls y puts.
+\item Aplicar la paridad put-call.
+\item Valorar opciones europeas con arboles binomiales monoperiodo y multiperiodo.
+\item Interpretar la probabilidad neutral al riesgo como probabilidad de valoraci\'on.
+\item Explicar el modelo lognormal como base de Black-Scholes.
+\item Aplicar Black-Scholes y Black a equity, tipos y FX.
+\item Interpretar volatilidad impl\'icita, sensibilidades y medidas VaR/TailVaR.
+\end{enumerate}
+
+\section{Estructura del m\'odulo}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Unidad & T\'itulo & Enfoque \\
+\midrule
+1.2.1.1 & Fundamentos de valoraci\'on financiera & Flujos, descuento, replicaci\'on \\
+1.2.1.2 & Derivados, futuros y opciones & Instrumentos b\'asicos \\
+1.2.1.3 & Estrategias sint\'eticas y paridad put-call & Relaci\'on call-put-forward \\
+1.2.1.4 & Valoraci\'on binomial monoperiodo & Delta y probabilidad neutral \\
+1.2.1.5 & Arboles binomiales multiperiodo & Inducci\'on hacia atr\'as \\
+1.2.1.6 & Calibraci\'on del arbol binomial & CRR y Jarrow-Rudd \\
+1.2.1.7 & Modelo lognormal & Browniano geom\'etrico \\
+1.2.1.8 & Estimaci\'on de par\'ametros & Log-retornos y volatilidad \\
+1.2.1.9 & Black-Scholes equity & Calls y puts europeas \\
+1.2.1.10 & Marco Black general & Forward, numerario y volatilidad \\
+1.2.1.11 & Black en equity & Dividendos y forwards \\
+1.2.1.12 & Black en tipos & Caplets, floorlets, swaptions \\
+1.2.1.13 & Black en FX & Tipo de cambio forward \\
+1.2.1.14 & Volatilidad impl\'icita y sensibilidades & Delta, gamma, vega, theta, rho \\
+1.2.1.15 & Aplicaci\'on a VaR & Riesgo de mercado y backtesting \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{1.2.1.1. Fundamentos de valoraci\'on financiera}
+
+Un instrumento financiero puede verse como un contrato que genera flujos futuros. Si los flujos son ciertos, su valor es la suma descontada de dichos flujos. Si son inciertos, se requieren escenarios, flujos por escenario, descuentos y una regla de ponderaci\'on. En derivados financieros, la regla central no es la predicci\'on subjetiva, sino la ausencia de arbitraje.
+
+La ley del precio \u nico establece que dos carteras con los mismos flujos futuros deben tener el mismo precio actual. Si no fuera as\'i, se podr\'ia comprar la cartera barata, vender la cara y obtener beneficio sin riesgo.
+
+\section{1.2.1.2. Derivados financieros, futuros y opciones}
+
+Un derivado financiero es un contrato cuyo valor depende de un activo subyacente. En un futuro, comprador y vendedor asumen obligaciones. En una opci\'on, el comprador adquiere un derecho y el vendedor asume una obligaci\'on contingente.
+
+Los pagos b\'asicos son:
+\[
+\text{Call larga}=(S_T-K)^+,
+\qquad
+\text{Put larga}=(K-S_T)^+,
+\]
+\[
+\text{Futuro largo}=S_T-K,
+\qquad
+\text{Futuro corto}=K-S_T.
+\]
+El payoff es el flujo bruto a vencimiento; el beneficio/p\'erdida incorpora la prima pagada o recibida.
+
+\section{1.2.1.3. Estrategias sint\'eticas y paridad put-call}
+
+La relaci\'on fundamental entre call, put y forward es
+\[
+\text{Call}-\text{Put}=\text{Forward}.
+\]
+Para opciones europeas sobre un activo sin dividendos,
+\[
+C-P=S_0-Ke^{-rT}.
+\]
+Esta identidad permite construir futuros sint\'eticos, calls sint\'eticas, puts sint\'eticas, calls cubiertas y puts protectoras. El principio de fondo es que carteras con el mismo flujo deben valer lo mismo.
+
+\section{1.2.1.4. Valoraci\'on binomial monoperiodo}
+
+Partimos de un subyacente $S_0$ que al cabo de un periodo puede valer
+\[
+S^u=uS_0, \qquad S^d=dS_0, \qquad S^u>S^d.
+\]
+Si el derivado paga $U$ en el nodo alcista y $D$ en el nodo bajista, la delta de replicaci\'on es
+\[
+\Delta=\frac{U-D}{S^u-S^d}.
+\]
+La probabilidad neutral al riesgo es
+\[
+q^*=\frac{e^{r\tau}S_0-S^d}{S^u-S^d},
+\]
+y el precio del derivado es
+\[
+V_0=e^{-r\tau}\left(q^*U+(1-q^*)D\right).
+\]
+Si $S^u=uS_0$ y $S^d=dS_0$, entonces
+\[
+q^*=\frac{e^{r\tau}-d}{u-d}.
+\]
+
+\section{1.2.1.5. Arboles binomiales multiperiodo}
+
+En un arbol recombinante de $M$ pasos, el subyacente a vencimiento puede tomar valores
+\[
+S_M=S_0u^kd^{M-k}, \qquad k=0,1,\ldots,M.
+\]
+Para una opci\'on europea con payoff $f(S_M)$,
+\[
+V_0=e^{-rM\Delta t}\sum_{k=0}^M {M \choose k}(q^*)^k(1-q^*)^{M-k} f(S_0u^kd^{M-k}).
+\]
+Alternativamente, se calcula por inducci\'on hacia atr\'as:
+\[
+V_j=e^{-r\Delta t}\left(q^*V_{j+1}^u+(1-q^*)V_{j+1}^d\right).
+\]
+
+\section{1.2.1.6. Calibraci\'on del arbol binomial}
+
+El modelo debe ajustar crecimiento neutral al riesgo y volatilidad. Las condiciones son
+\[
+e^{R\Delta t}=up+d(1-p),
+\]
+\[
+\sigma\sqrt{\Delta t}=\sqrt{p(1-p)}\left(\ln u-\ln d\right).
+\]
+En Cox-Ross-Rubinstein se fija $d=1/u$ y, para pasos peque\~nos,
+\[
+u=e^{\sigma\sqrt{\Delta t}}, \qquad d=e^{-\sigma\sqrt{\Delta t}}.
+\]
+En Jarrow-Rudd se fija $p=1/2$ y se ajustan $u$ y $d$ para cumplir martingala y volatilidad.
+
+\section{1.2.1.7. Modelo lognormal y movimiento browniano geom\'etrico}
+
+El modelo continuo de referencia es
+\[
+\dd S_t=\mu S_t\dd t+\sigma S_t\dd W_t,
+\]
+con soluci\'on
+\[
+S_t=S_0\exp\left[\left(\mu-\frac{1}{2}\sigma^2\right)t+\sigma W_t\right].
+\]
+Bajo probabilidad neutral al riesgo,
+\[
+\dd S_t=rS_t\dd t+\sigma S_t\dd W_t,
+\]
+por lo que
+\[
+S_T=S_0\exp\left[\left(r-\frac{1}{2}\sigma^2\right)T+\sigma\sqrt{T}Z\right], \quad Z\sim N(0,1).
+\]
+
+\section{1.2.1.8. Estimaci\'on de par\'ametros}
+
+A partir de precios $S_i$, se definen log-retornos
+\[
+U_i=\ln\left(\frac{S_i}{S_{i-1}}\right).
+\]
+Bajo el modelo lognormal,
+\[
+U_i\sim N\left[\left(\mu-\frac{1}{2}\sigma^2\right)\Delta t,\sigma^2\Delta t\right].
+\]
+La volatilidad puede estimarse por momentos, m\'axima verosimilitud o m\'etodos no param\'etricos. En la parte Python se implementa la estimaci\'on a partir de datos.
+
+\section{1.2.1.9. Formula de Black-Scholes}
+
+Para una call europea sin dividendos,
+\[
+C=S_0\Phi(d_1)-Ke^{-rT}\Phi(d_2),
+\]
+\[
+d_1=\frac{\ln(S_0/K)+(r+\frac{1}{2}\sigma^2)T}{\sigma\sqrt{T}},
+\qquad
+d_2=d_1-\sigma\sqrt{T}.
+\]
+Para una put europea,
+\[
+P=Ke^{-rT}\Phi(-d_2)-S_0\Phi(-d_1).
+\]
+El par\'ametro $\mu$ no aparece: la valoraci\'on se realiza bajo probabilidad neutral al riesgo.
+
+\section{1.2.1.10. Marco Black general}
+
+El marco Black usa un forward relevante $F$, un factor de descuento $D$ y una volatilidad Black $\sigma$:
+\[
+V_{call}=D\left[F\Phi(d_+)-K\Phi(d_-)\right],
+\]
+\[
+V_{put}=D\left[K\Phi(-d_-)-F\Phi(-d_+)\right],
+\]
+con
+\[
+d_{\pm}=\frac{\ln(F/K)}{\sigma\sqrt{T}}\pm\frac{1}{2}\sigma\sqrt{T}.
+\]
+
+\section{1.2.1.11. Black en equity}
+
+Con dividend yield continuo $q$,
+\[
+C=S_0e^{-qT}\Phi(d_1)-Ke^{-rT}\Phi(d_2),
+\]
+\[
+d_1=\frac{\ln(S_0/K)+(r-q+\frac{1}{2}\sigma^2)T}{\sigma\sqrt{T}},
+\qquad d_2=d_1-\sigma\sqrt{T}.
+\]
+
+\section{1.2.1.12. Black en tipos de inter\'es}
+
+Para un caplet con nominal $Nom$, devengo $\Delta T$, descuento $P(0,T')$, forward $F_0$, strike $K$, fijaci\'on $T$ y pago $T'$:
+\[
+Caplet=Nom\,\Delta T\,P(0,T')\left[F_0\Phi(d_+)-K\Phi(d_-)\right].
+\]
+La volatilidad se acumula hasta la fecha de fijaci\'on, pero el flujo se descuenta desde la fecha de pago.
+
+\section{1.2.1.13. Black en tipo de cambio}
+
+Desde la perspectiva de moneda dom\'estica, si $FX(t)$ representa unidades dom\'esticas por una unidad extranjera,
+\[
+FX_{fwd}(0,T)=FX(0)\frac{P_{for}(0,T)}{P_{dom}(0,T)}.
+\]
+Una call sobre FX con nominal extranjero $N$ vale
+\[
+Call_{FX}=N P_{dom}(0,T)\left[FX_{fwd}(0,T)\Phi(d_+)-K\Phi(d_-)\right].
+\]
+
+\section{1.2.1.14. Volatilidad impl\'icita y sensibilidades}
+
+La volatilidad impl\'icita es el valor de $\sigma$ que reproduce el precio observado de mercado al introducirlo en Black-Scholes o Black. Las sensibilidades b\'asicas son:
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Sensibilidad & Interpretaci\'on \\
+\midrule
+Delta & Cambio del precio ante el subyacente \\
+Gamma & Cambio de la delta \\
+Vega & Cambio ante la volatilidad \\
+Theta & Cambio por paso del tiempo \\
+Rho & Cambio ante el tipo de inter\'es \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{1.2.1.15. Aplicaci\'on a VaR y riesgo de mercado}
+
+La valoraci\'on se conecta de forma natural con riesgo de mercado: si el valor de una cartera depende de factores de riesgo, se puede estudiar la distribuci\'on de la variaci\'on de valor $\Delta V$ en un horizonte corto.
+
+El Valor en Riesgo de nivel $\alpha$ se define como una perdida positiva tal que
+\[
+\mathbb{P}(\Delta V\le -VaR_{\alpha})=1-\alpha.
+\]
+El TailVaR o Expected Shortfall mide la perdida media en la cola:
+\[
+TailVaR_{\alpha}=-\E\left[\Delta V\mid \Delta V\le -VaR_{\alpha}\right].
+\]
+Bajo normalidad de rendimientos $R\sim N(0,\sigma)$,
+\[
+VaR_{\alpha}=\sigma\Phi^{-1}(\alpha)V_0,
+\]
+\[
+TailVaR_{\alpha}=\sigma\frac{\phi(\Phi^{-1}(\alpha))}{1-
+\alpha}V_0.
+\]
+
+Las aplicaciones Python asociadas cubren:
+\begin{itemize}
+\item VaR hist\'orico y TailVaR a partir de valores futuros o rendimientos.
+\item VaR normal, t-Student y simulaci\'on Monte Carlo.
+\item VaR delta-normal de carteras lineales.
+\item VaR delta-gamma para opciones.
+\item VaR de bonos por duraci\'on y por sensibilidades de curva.
+\item Backtesting con conteo de excepciones y test de Kupiec.
+\end{itemize}
+
+\section{Secuencia docente sugerida}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Sesi\'on & Contenido & Resultado esperado \\
+\midrule
+1 & Fundamentos, numerario y replicaci\'on & Entender el marco general \\
+2 & Derivados, futuros, calls y puts & Dominar instrumentos b\'asicos \\
+3 & Payoffs y estrategias sint\'eticas & Construir equivalencias \\
+4 & Paridad put-call y forwards & Aplicar no arbitraje \\
+5 & Arbol monoperiodo & Valorar por delta \\
+6 & Arbol multiperiodo & Inducci\'on hacia atr\'as \\
+7 & Calibraci\'on CRR/JR & Ajustar tipo y volatilidad \\
+8 & Lognormal y par\'ametros & Conectar estad\'istica y valoraci\'on \\
+9 & Black-Scholes equity & Valorar calls y puts \\
+10 & Black en tipos y FX & Extender el marco \\
+11 & VaR y sensibilidades & Medir riesgo de mercado \\
+12 & Repaso integrador & Preparar Python \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Evaluaci\'on propuesta}
+
+\begin{center}
+\begin{tabular}{lrl}
+\toprule
+Actividad & Peso & Contenido \\
+\midrule
+Test conceptual & 20\% & Arbitraje, numerario, martingala, forwards, opciones \\
+Payoffs y estrategias & 20\% & Calls, puts, futuros, paridad put-call \\
+Arboles binomiales & 25\% & Monoperiodo, multiperiodo, delta, CRR/JR \\
+Black-Scholes/Black & 25\% & Equity, caplets, FX options \\
+Interpretaci\'on y VaR & 10\% & Volatilidad impl\'icita, sensibilidades, riesgo de mercado \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Mapa hacia la parte Python 1.2.2}
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Teor\'ia 1.2.1 & Implementaci\'on 1.2.2 \\
+\midrule
+Payoffs & Funciones de payoff y estrategias \\
+Arboles & CRR, Jarrow-Rudd, europeas y americanas \\
+Black-Scholes & Precios, greeks, volatilidad impl\'icita \\
+Black gen\'erico & Caplets, floorlets, FX options \\
+Monte Carlo & Simulaci\'on GBM y normal multivariante \\
+VaR & Hist\'orico, normal, t, MC, delta-normal \\
+Opciones y riesgo & VaR delta-gamma \\
+Bonos & Duraci\'on y sensibilidades \\
+Backtesting & Excepciones, Kupiec, semaforo \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{afi-fundamentos} Afi Escuela de Finanzas (2022). \emph{Valoraci\'on: fundamentos}.
+\bibitem{afi-arboles} Afi Escuela de Finanzas (2022). \emph{Valoraci\'on: modelos discretos. Arboles}.
+\bibitem{afi-black} Afi Escuela de Finanzas (2022). \emph{Modelizaci\'on Black. Modelos estandar}.
+\bibitem{afi-riesgo} Afi Escuela de Finanzas (2022). \emph{Introducci\'on al an\'alisis de riesgos. Riesgo de mercado}.
+\bibitem{unir} UNIR. \emph{Modelizaci\'on y valoraci\'on de derivados y carteras en finanzas. Temas 1--10}.
+\end{thebibliography}
+
+\end{document}

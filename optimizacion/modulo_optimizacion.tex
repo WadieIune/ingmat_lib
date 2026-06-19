@@ -1,0 +1,1184 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,longtable,array,multicol}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{titlesec}
+
+\geometry{margin=2.35cm}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black}
+\pagestyle{fancy}
+\setlength{\headheight}{14pt}
+\fancyhf{}
+\lhead{Módulo de Optimización}
+\rhead{Resumen LaTeX}
+\cfoot{\thepage}
+\setlist[itemize]{topsep=3pt,itemsep=2pt,parsep=0pt}
+\setlist[enumerate]{topsep=3pt,itemsep=2pt,parsep=0pt}
+\titlespacing*{\section}{0pt}{1.2em}{0.6em}
+\titlespacing*{\subsection}{0pt}{0.9em}{0.35em}
+\titlespacing*{\subsubsection}{0pt}{0.55em}{0.2em}
+
+\lstdefinestyle{pseudo}{
+  basicstyle=\ttfamily\small,
+  frame=single,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  backgroundcolor=\color{black!3},
+  rulecolor=\color{black!30}
+}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\grad}{\nabla}
+\newcommand{\Hess}{\nabla^2}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\vect}[1]{\boldsymbol{#1}}
+\newcommand{\tema}[1]{\section{#1}}
+\newcommand{\clave}{\paragraph{Ideas clave.}}
+\newcommand{\algoritmo}{\paragraph{Esquema algorítmico.}}
+\newcommand{\formula}{\paragraph{Fórmulas importantes.}}
+
+\title{\Huge Módulo de Optimización\\[4pt]
+\Large Resumen teórico, fórmulas y guía algorítmica en \LaTeX}
+\author{IngMat-Library}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\fbox{\parbox{0.88\textwidth}{
+Este documento resume en un único archivo el bloque teórico de Optimización. Está pensado como material de consulta rápida: definiciones, condiciones de optimalidad, fórmulas, criterios de parada y pseudocódigo. La segunda fase del módulo será transformar los scripts MATLAB en una librería organizada y replicada en Python.
+}}
+\end{center}
+
+\tableofcontents
+\newpage
+
+\section*{Convenciones y notación general}
+\addcontentsline{toc}{section}{Convenciones y notación general}
+
+Trabajaremos principalmente con problemas de minimización. Un problema de maximización puede reescribirse como uno de minimización cambiando el signo de la función objetivo:
+\[
+  \max_x f(x) \equiv \min_x -f(x).
+\]
+La forma estándar general para problemas no lineales con restricciones se escribirá como
+\[
+\begin{cases}
+\min\limits_{x\in\R^n} f(x),\\
+G(x)\leq 0,\\
+H(x)=0,
+\end{cases}
+\]
+donde $G:U\subseteq\R^n\to\R^m$ representa restricciones de desigualdad y $H:U\subseteq\R^n\to\R^p$ restricciones de igualdad. El conjunto factible será
+\[
+  \mathcal F=\{x\in U: G(x)\leq 0,\ H(x)=0\}.
+\]
+
+Para funciones diferenciables se usará $\grad f(x)$ para el gradiente y $\Hess f(x)$ para la matriz Hessiana. En programación lineal, la forma estándar será
+\[
+\begin{cases}
+\min\limits_{x\in\R^n} c^T x,\\
+Ax=b,\\
+x\geq 0,
+\end{cases}
+\qquad A\in\R^{m\times n},\ b\in\R^m,\ c\in\R^n.
+\]
+
+\newpage
+
+\tema{Tema 1. Conceptos previos de optimización}
+
+\subsection{Problema de optimización y existencia de solución}
+
+La optimización matemática busca seleccionar, dentro de un conjunto de alternativas, aquella que sea mejor bajo un criterio prefijado. En el caso continuo, el criterio se modela mediante una función objetivo $f$ y el conjunto de alternativas mediante un dominio o conjunto factible $S$:
+\[
+  \min_{x\in S} f(x).
+\]
+
+\clave Un problema puede no tener solución aunque exista un ínfimo. Por ejemplo, $\min x^2$ en $(0,\infty)$ no alcanza el mínimo porque el dominio no contiene $0$. Una condición clásica de existencia es el teorema de Weierstrass:
+
+\paragraph{Teorema de Weierstrass.} Si $f:S\to\R$ es continua y $S$ es compacto, entonces existe $x^\ast\in S$ tal que
+\[
+  f(x^\ast)\leq f(x),\qquad \forall x\in S.
+\]
+
+\subsection{Conceptos algebraicos básicos}
+
+Una matriz $M\in\R^{n\times n}$ es:
+\begin{itemize}
+  \item \textbf{invertible} si existe $M^{-1}$ con $MM^{-1}=M^{-1}M=I$, equivalentemente $\det(M)\neq 0$;
+  \item \textbf{simétrica} si $M^T=M$;
+  \item \textbf{definida positiva} si $x^T Mx>0$ para todo $x\neq 0$;
+  \item \textbf{definida negativa} si $x^T Mx<0$ para todo $x\neq 0$;
+  \item \textbf{semidefinida positiva o negativa} si las desigualdades son no estrictas.
+\end{itemize}
+
+Si $M$ es simétrica, $M$ es definida positiva si y solo si todos sus autovalores son positivos. También se puede usar el criterio de Sylvester: $M$ es definida positiva si todos sus menores principales son positivos. Para definida negativa se exige $(-1)^k M_k>0$ para cada menor principal de orden $k$.
+
+\subsection{Continuidad, diferenciabilidad, convexidad y puntos críticos}
+
+Para $f:U\subseteq\R^n\to\R$:
+\begin{itemize}
+  \item $f$ es Lipschitz si existe $K>0$ tal que $|f(x)-f(y)|\leq K\norm{x-y}$.
+  \item La derivada direccional en dirección unitaria $v$ es
+  \[
+    D_v f(x_0)=\lim_{h\to 0}\frac{f(x_0+hv)-f(x_0)}{h}.
+  \]
+  \item El gradiente es $\grad f=(\partial f/\partial x_1,\ldots,\partial f/\partial x_n)^T$.
+  \item La Hessiana es la matriz de derivadas segundas, $\Hess f=D(\grad f)$.
+  \item $x_0$ es punto crítico si $\grad f(x_0)=0$.
+\end{itemize}
+
+Un conjunto $U$ es convexo si para todo $x,y\in U$ y $\alpha\in[0,1]$ se tiene
+\[
+  (1-\alpha)x+\alpha y\in U.
+\]
+Una función $f$ es convexa si
+\[
+  f((1-\alpha)x+\alpha y)\leq (1-\alpha)f(x)+\alpha f(y).
+\]
+
+\subsection{Condiciones locales de optimalidad sin restricciones}
+
+Si $f\in C^2$ y $x^\ast$ es un mínimo local interior, entonces
+\[
+  \grad f(x^\ast)=0.
+\]
+La condición anterior es necesaria, pero no suficiente. La Hessiana clasifica puntos críticos:
+\begin{itemize}
+  \item Si $\Hess f(x^\ast)$ es definida positiva, $x^\ast$ es mínimo local.
+  \item Si $\Hess f(x^\ast)$ es definida negativa, $x^\ast$ es máximo local.
+  \item Si $\Hess f(x^\ast)$ es indefinida, $x^\ast$ es punto de silla.
+\end{itemize}
+
+\subsection{Clasificación de problemas}
+
+Según sus restricciones, se distinguen:
+\begin{itemize}
+  \item optimización sin restricciones;
+  \item optimización con restricciones de igualdad;
+  \item optimización con restricciones de desigualdad;
+  \item optimización con restricciones mixtas;
+  \item programación lineal, cuando $f$ y las restricciones son lineales;
+  \item optimización discreta, cuando las variables pertenecen a conjuntos como $\Z^n$, $\{0,1\}^n$ o combinaciones mixtas.
+\end{itemize}
+
+\subsection{Karush--Kuhn--Tucker en contexto convexo}
+
+Para el problema
+\[
+\begin{cases}
+\min f(x),\\
+G_i(x)\leq 0,\quad i=1,\ldots,m,\\
+H_j(x)=0,\quad j=1,\ldots,p,
+\end{cases}
+\]
+las condiciones KKT se escriben, con multiplicadores $\mu_i\geq 0$ y $\lambda_j\in\R$,
+\[
+  \grad f(x^\ast)+\sum_{i=1}^m \mu_i\grad G_i(x^\ast)+\sum_{j=1}^p \lambda_j\grad H_j(x^\ast)=0,
+\]
+\[
+  G_i(x^\ast)\leq 0,
+  \qquad H_j(x^\ast)=0,
+  \qquad \mu_iG_i(x^\ast)=0,
+  \qquad \mu_i\geq 0.
+\]
+En problemas convexos con restricciones adecuadas, estas condiciones permiten certificar mínimos globales.
+
+\subsection{Métodos heurísticos y control}
+
+Los métodos heurísticos o metaheurísticos se emplean cuando las hipótesis clásicas no se cumplen, la dimensión es grande o el coste computacional de métodos exactos es prohibitivo. El material destaca algoritmos genéticos y algoritmos de enjambre como estrategias inspiradas en procesos naturales.
+
+En teoría de control, una dinámica
+\[
+\dot x=f(x,t,\alpha),\qquad x(0)=x_0,
+\]
+se optimiza mediante un control $\alpha(t)$ que minimiza un funcional de coste típico
+\[
+  F(\alpha)=\int_0^T r(x(s),\alpha(s))\,ds+g(x(T)).
+\]
+
+\newpage
+
+\tema{Tema 2. Técnicas de optimización unidimensional}
+
+\subsection{Problema unidimensional}
+
+El problema básico es
+\[
+  \min_{x\in[a,b]} f(x),
+\]
+donde $f$ suele suponerse continua y unimodal. Los métodos se agrupan en:
+\begin{itemize}
+  \item \textbf{métodos de búsqueda}: reducen un intervalo de incertidumbre $I_k=[a_k,b_k]$ que contiene al óptimo;
+  \item \textbf{métodos de aproximación}: aproximan $f$ por un polinomio más sencillo y minimizan la aproximación.
+\end{itemize}
+
+\subsection{Búsqueda dicotómica}
+
+Se eligen dos puntos próximos al centro:
+\[
+  x_a=\frac{a+b}{2}-\frac{\varepsilon}{2},\qquad
+  x_b=\frac{a+b}{2}+\frac{\varepsilon}{2}.
+\]
+Para una función unimodal:
+\begin{itemize}
+  \item si $f(x_a)<f(x_b)$, el mínimo pertenece a $[a,x_b]$;
+  \item si $f(x_a)>f(x_b)$, el mínimo pertenece a $[x_a,b]$;
+  \item si $f(x_a)=f(x_b)$, el mínimo pertenece a $[x_a,x_b]$.
+\end{itemize}
+
+Tras $k$ iteraciones, aproximadamente
+\[
+  |I_k|\leq \left(\frac12\right)^k |I_0|.
+\]
+Por tanto, para una tolerancia $\delta$ se requiere
+\[
+  k\geq \left\lceil \frac{\log(\delta/|I_0|)}{\log(1/2)}\right\rceil.
+\]
+
+\begin{lstlisting}[style=pseudo,caption={Búsqueda dicotómica}]
+Entrada: f, intervalo [a,b], epsilon, tolerancia delta
+Mientras b-a > delta:
+    m  = (a+b)/2
+    xa = m - epsilon/2
+    xb = m + epsilon/2
+    Si f(xa) < f(xb):
+        b = xb
+    Si f(xa) > f(xb):
+        a = xa
+    Si f(xa) = f(xb):
+        a = xa; b = xb
+Salida: (a+b)/2
+\end{lstlisting}
+
+\subsection{Búsqueda de la sección áurea}
+
+El método evita recalcular dos evaluaciones por iteración. Se usa
+\[
+  \tau=\frac{\sqrt{5}-1}{2}\approx 0.61803,
+  \qquad 1-\tau=\tau^2.
+\]
+Dado $[a,b]$ se calculan
+\[
+  y=a+(1-\tau)(b-a),\qquad z=a+\tau(b-a).
+\]
+Si $f(y)\geq f(z)$ se toma $[y,b]$; si $f(y)<f(z)$ se toma $[a,z]$. La longitud satisface
+\[
+  |I_k|=\tau^k |I_0|.
+\]
+
+\begin{lstlisting}[style=pseudo,caption={Sección áurea}]
+Entrada: f, [a,b], tolerancia delta
+ tau = (sqrt(5)-1)/2
+ y = a + (1-tau)*(b-a)
+ z = a + tau*(b-a)
+Mientras b-a > delta:
+    Si f(y) >= f(z):
+        a = y
+        y = z
+        z = a + tau*(b-a)
+    En otro caso:
+        b = z
+        z = y
+        y = a + (1-tau)*(b-a)
+Salida: (a+b)/2
+\end{lstlisting}
+
+\subsection{Búsqueda de Fibonacci}
+
+El método de Fibonacci fija de antemano el número de iteraciones según la tolerancia. Si $F_0=F_1=1$ y
+\[
+  F_k=F_{k-1}+F_{k-2},
+\]
+entonces se elige $n$ de modo que
+\[
+  \frac{|I_0|}{F_n}<\delta.
+\]
+La longitud final del intervalo queda controlada por $F_n^{-1}|I_0|$. A diferencia de la sección áurea, la proporción de corte cambia en cada iteración.
+
+\subsection{Interpolación cuadrática}
+
+Dados tres puntos $x_1<x_2<x_3$, se aproxima $f$ por
+\[
+  p(x)=a_0+a_1x+a_2x^2,
+\]
+con $p(x_i)=f(x_i)$. El mínimo de $p$ se alcanza en
+\[
+  x_p=-\frac{a_1}{2a_2}.
+\]
+Una fórmula directa para el vértice es
+\[
+ x_p = -\frac{(x_2^2-x_3^2)f(x_1)+(x_3^2-x_1^2)f(x_2)+(x_1^2-x_2^2)f(x_3)}
+ {2\big[(x_3-x_2)f(x_1)+(x_1-x_3)f(x_2)+(x_2-x_1)f(x_3)\big]}.
+\]
+El punto de mayor valor funcional se reemplaza por $x_p$ y se repite hasta cumplir el criterio de parada.
+
+\subsection{Interpolación cúbica}
+
+Se aproxima $f$ por
+\[
+  p(x)=a_0+a_1x+a_2x^2+a_3x^3.
+\]
+Los cuatro coeficientes pueden fijarse mediante cuatro valores de $f$ o combinando valores de $f$ y $f'$. Los extremos relativos de $p$ satisfacen
+\[
+  p'(x)=a_1+2a_2x+3a_3x^2=0,
+\]
+por lo que
+\[
+  x=\frac{-a_2\pm\sqrt{a_2^2-3a_1a_3}}{3a_3}.
+\]
+Se escoge el crítico con $p''(x)>0$ si se busca un mínimo.
+
+\subsection{Bisección aplicada a la derivada}
+
+Si $f\in C^1([a,b])$ y $f'$ cambia de signo, un cero de $f'$ puede encontrarse por bisección:
+\[
+  c_k=\frac{a_k+b_k}{2}.
+\]
+La convergencia es lineal y el error en longitud de intervalo se divide por dos en cada paso.
+
+\subsection{Newton unidimensional para optimización}
+
+Para minimizar $f\in C^2$, se busca un cero de $f'$ usando
+\[
+  x_{k+1}=x_k-\frac{f'(x_k)}{f''(x_k)}.
+\]
+El método suele tener convergencia cuadrática cerca de la solución, pero depende del punto inicial y puede fallar si $f''(x_k)$ es nula o si el iterado cae lejos de la región de convergencia.
+
+\subsection{Direcciones de descenso y búsqueda lineal}
+
+Una dirección $d$ es de descenso en $x$ si
+\[
+  \grad f(x)^T d<0.
+\]
+Para una dirección de descenso se busca un paso $\lambda>0$ tal que $f(x+\lambda d)<f(x)$. La búsqueda exacta resuelve
+\[
+  \lambda^\ast=\argmin_{\lambda>0} \phi(\lambda),\qquad \phi(\lambda)=f(x+\lambda d).
+\]
+
+En búsqueda lineal inexacta, se usan condiciones que evitan pasos demasiado grandes o demasiado pequeños:
+\begin{itemize}
+  \item \textbf{Armijo} o descenso suficiente:
+  \[
+    f(x+\lambda d)\leq f(x)+\alpha\lambda\grad f(x)^Td,
+    \qquad 0<\alpha<1.
+  \]
+  \item \textbf{Goldstein/curvatura}:
+  \[
+    \beta \grad f(x)^Td\leq \grad f(x+\lambda d)^Td,
+    \qquad \alpha<\beta<1.
+  \]
+  \item \textbf{Wolfe}: combina descenso suficiente y una condición de curvatura para garantizar intervalos aceptables de pasos.
+\end{itemize}
+
+\newpage
+
+\tema{Tema 3. El método simplex}
+
+\subsection{Programación lineal en forma estándar}
+
+Un problema lineal estándar se escribe como
+\[
+\begin{cases}
+\min c^T x,\\
+Ax=b,\\
+x\geq 0,
+\end{cases}
+\qquad A\in\R^{m\times n},\quad \operatorname{rango}(A)=m.
+\]
+Para llevar un problema a forma estándar:
+\begin{itemize}
+  \item una maximización se convierte en minimización cambiando el signo de la función objetivo;
+  \item si una restricción tiene lado derecho negativo, se multiplica por $-1$;
+  \item una variable libre se escribe como diferencia de dos variables no negativas: $x=x^+-x^-$;
+  \item una desigualdad $\leq$ se convierte en igualdad agregando una variable de holgura;
+  \item una desigualdad $\geq$ se convierte en igualdad restando una variable de exceso.
+\end{itemize}
+
+\subsection{Región factible, convexidad y puntos extremos}
+
+La región factible estándar es
+\[
+  P=\{x\in\R^n: Ax=b,\ x\geq 0\}.
+\]
+Es un poliedro convexo. Un punto extremo de $P$ no puede escribirse como combinación convexa no trivial de otros dos puntos de $P$.
+
+\paragraph{Teorema fundamental de programación lineal.} Si un problema lineal tiene solución óptima y el poliedro factible tiene puntos extremos, entonces existe una solución óptima que es punto extremo.
+
+\subsection{Soluciones básicas factibles}
+
+Sea $B$ un subconjunto de $m$ columnas linealmente independientes de $A$. Se separan variables básicas y no básicas:
+\[
+  A=[B\ N],\qquad x=(x_B,x_N),\qquad c=(c_B,c_N).
+\]
+Una solución básica se obtiene imponiendo $x_N=0$ y resolviendo
+\[
+  Bx_B=b,
+  \qquad x_B=B^{-1}b.
+\]
+Si $x_B\geq 0$, la solución es básica factible. Si alguna variable básica vale cero, es degenerada.
+
+\subsection{Costes reducidos y criterio de optimalidad}
+
+La función objetivo se reescribe como
+\[
+  z=c_B^T B^{-1}b + \big(c_N^T-c_B^T B^{-1}N\big)x_N.
+\]
+El vector
+\[
+  \bar c_N^T=c_N^T-c_B^T B^{-1}N
+\]
+contiene los costes reducidos de las variables no básicas.
+
+Para un problema de minimización:
+\begin{itemize}
+  \item si $\bar c_j\geq 0$ para toda variable no básica, la base actual es óptima;
+  \item si existe $\bar c_r<0$, aumentar $x_r$ puede disminuir la función objetivo y $x_r$ es candidata a entrar en la base.
+\end{itemize}
+
+\subsection{Regla de entrada, salida y no acotación}
+
+Sea $a_r=B^{-1}A_r$ la columna transformada de la variable entrante $x_r$. Al incrementar $x_r=\theta$, las variables básicas se actualizan como
+\[
+  x_B(\theta)=B^{-1}b-a_r\theta.
+\]
+Para mantener factibilidad, se requiere $x_B(\theta)\geq 0$. El máximo paso admisible es
+\[
+  \theta^\ast=\min_{i:a_{r,i}>0}\frac{(x_B)_i}{a_{r,i}}.
+\]
+La variable básica que alcanza ese mínimo sale de la base. Si $a_{r,i}\leq 0$ para todo $i$, el problema es no acotado en esa dirección.
+
+\begin{lstlisting}[style=pseudo,caption={Simplex primal para minimización estándar}]
+Entrada: A,b,c y una base factible B
+Repetir:
+    Calcular xB = inv(B)*b
+    Calcular costes reducidos cbar = cN' - cB'*inv(B)*N
+    Si todos los cbar >= 0:
+        Parar: base optima
+    Elegir r con cbar_r < 0
+    Calcular ar = inv(B)*A_r
+    Si ar <= 0 componente a componente:
+        Parar: problema no acotado
+    theta = min_i xB_i/ar_i para ar_i > 0
+    Sale la variable que alcanza theta
+    Actualizar la base
+Salida: solucion basica factible optima
+\end{lstlisting}
+
+\subsection{Tablas simplex}
+
+La tabla simplex organiza en una matriz aumentada:
+\begin{itemize}
+  \item el valor actual de la función objetivo;
+  \item los costes reducidos;
+  \item la matriz $B^{-1}N$;
+  \item el vector $B^{-1}b$.
+\end{itemize}
+Pivotar equivale a pasar de un punto extremo factible a un punto extremo adyacente, sustituyendo una variable básica por una no básica.
+
+\newpage
+
+\tema{Tema 4. Optimización sin restricciones}
+
+\subsection{Condiciones de optimalidad}
+
+El problema es
+\[
+  \min_{x\in\R^n} f(x).
+\]
+Si $f\in C^2$ y $x^\ast$ es mínimo local interior, entonces
+\[
+  \grad f(x^\ast)=0,
+  \qquad
+  p^T\Hess f(x^\ast)p\geq 0\quad \forall p\in\R^n.
+\]
+Si además $\Hess f(x^\ast)$ es definida positiva, entonces $x^\ast$ es mínimo local estricto.
+
+\subsection{Método de Newton multidimensional}
+
+Newton aplica el método de ceros a $\grad f(x)=0$. El esquema es
+\[
+  x_{k+1}=x_k-[\Hess f(x_k)]^{-1}\grad f(x_k).
+\]
+Computacionalmente se prefiere resolver el sistema lineal
+\[
+  \Hess f(x_k)p_k=-\grad f(x_k),
+  \qquad x_{k+1}=x_k+p_k.
+\]
+
+El modelo cuadrático local es
+\[
+  q_k(p)=f(x_k)+\grad f(x_k)^Tp+\frac12 p^T\Hess f(x_k)p.
+\]
+Newton minimiza este modelo en cada iteración, siempre que la Hessiana sea definida positiva.
+
+\begin{lstlisting}[style=pseudo,caption={Newton sin restricciones}]
+Entrada: f, gradiente, Hessiana, x0, tolerancia eps
+x = x0
+Mientras norm(grad f(x)) > eps:
+    Resolver Hess f(x) * p = -grad f(x)
+    x = x + p
+Salida: x
+\end{lstlisting}
+
+\paragraph{Coste.} En dimensión $n$, almacenar la Hessiana requiere orden $n^2$ y resolver el sistema lineal cuesta típicamente orden $n^3$. Por ello se estudian métodos de menor coste por iteración.
+
+\subsection{Método del gradiente o descenso máximo}
+
+La dirección de máximo descenso local es
+\[
+  d_k=-\grad f(x_k).
+\]
+El esquema general es
+\[
+  x_{k+1}=x_k+t_k d_k=x_k-t_k\grad f(x_k),
+\]
+donde $t_k>0$ se escoge por paso fijo, búsqueda exacta o búsqueda lineal inexacta.
+
+\begin{lstlisting}[style=pseudo,caption={Descenso por gradiente con búsqueda lineal}]
+Entrada: f, gradiente, x0, tolerancia eps
+x = x0
+Mientras norm(grad f(x)) > eps:
+    d = -grad f(x)
+    Resolver aproximadamente min_{t>0} f(x+t*d)
+    x = x + t*d
+Salida: x
+\end{lstlisting}
+
+La convergencia suele ser lineal. En funciones cuadráticas depende fuertemente del número de condición de la Hessiana.
+
+\subsection{Métodos cuasi-Newton}
+
+Los métodos cuasi-Newton reemplazan $\Hess f(x_k)$ por una matriz $B_k$ más barata de actualizar:
+\[
+  B_kp_k=-\grad f(x_k),
+  \qquad x_{k+1}=x_k+\alpha_kp_k.
+\]
+Se definen
+\[
+  s_k=x_{k+1}-x_k,
+  \qquad y_k=\grad f(x_{k+1})-\grad f(x_k).
+\]
+La condición de la secante es
+\[
+  B_{k+1}s_k=y_k.
+\]
+Una actualización simétrica de rango uno usada en el material es
+\[
+  B_{k+1}=B_k+\frac{(y_k-B_ks_k)(y_k-B_ks_k)^T}{(y_k-B_ks_k)^Ts_k},
+\]
+si el denominador no es nulo. En la práctica también son comunes BFGS y DFP.
+
+\newpage
+
+\tema{Tema 5. Optimización con restricciones: condiciones necesarias y suficientes}
+
+\subsection{Restricciones lineales de igualdad}
+
+Considérese
+\[
+\begin{cases}
+\min f(x),\\
+Ax=b,
+\end{cases}
+\qquad A\in\R^{p\times n},\quad \operatorname{rango}(A)=p.
+\]
+Si $A=[B\ N]$ con $B$ no singular y $x=(x_B,x_N)$, entonces
+\[
+  x_B=B^{-1}b-B^{-1}Nx_N.
+\]
+Sustituyendo en $f$ se obtiene un problema sin restricciones en las variables libres $x_N$:
+\[
+  F(x_N)=f(B^{-1}b-B^{-1}Nx_N,x_N).
+\]
+
+\subsection{Restricciones no lineales de igualdad}
+
+Para
+\[
+\begin{cases}
+\min f(x),\\
+H(x)=0,
+\end{cases}
+\]
+con $H:U\subseteq\R^n\to\R^p$, un punto factible $x^\ast$ es regular si $DH(x^\ast)$ tiene rango $p$. Bajo regularidad, el teorema de la función implícita permite despejar localmente variables dependientes en función de variables libres.
+
+\subsection{Multiplicadores de Lagrange}
+
+La Lagrangiana para restricciones de igualdad es
+\[
+  L(x,\lambda)=f(x)-\lambda^TH(x)=f(x)-\sum_{j=1}^p\lambda_jH_j(x).
+\]
+Si $x^\ast$ es un mínimo local regular, entonces existe $\lambda^\ast\in\R^p$ tal que
+\[
+  \grad_x L(x^\ast,\lambda^\ast)=0,
+  \qquad H(x^\ast)=0.
+\]
+Equivalente:
+\[
+  \grad f(x^\ast)-\sum_{j=1}^p\lambda_j^\ast\grad H_j(x^\ast)=0.
+\]
+
+\subsection{Hessiano orlado}
+
+Para una función $f(x,y)$ con una restricción $G(x,y)=b$, la Lagrangiana es
+\[
+  L(x,y,\lambda)=f(x,y)-\lambda(G(x,y)-b),
+\]
+y el Hessiano orlado se escribe
+\[
+\bar H=\begin{vmatrix}
+0 & G_x & G_y\\
+G_x & L_{xx} & L_{xy}\\
+G_y & L_{yx} & L_{yy}
+\end{vmatrix}.
+\]
+Con la convención usada en el material, para una restricción en dos variables, $\bar H<0$ identifica mínimo relativo y $\bar H>0$ máximo relativo. En dimensiones mayores se usan menores principales del Hessiano orlado; los signos dependen de la convención de la Lagrangiana y del tipo de extremo buscado.
+
+\subsection{Restricciones con desigualdad y KKT}
+
+Para restricciones $G_i(x)\geq 0$, una restricción es activa en $x$ si $G_i(x)=0$. Sea $A(x)$ el conjunto de índices activos. Un punto es regular si los gradientes de las restricciones activas son linealmente independientes.
+
+La Lagrangiana puede escribirse como
+\[
+  L(x,\mu)=f(x)-\sum_{i=1}^m\mu_iG_i(x),
+  \qquad \mu_i\geq 0.
+\]
+Las condiciones necesarias bajo regularidad son
+\[
+  \grad f(x^\ast)-\sum_{i=1}^m\mu_i^\ast\grad G_i(x^\ast)=0,
+\]
+\[
+  G_i(x^\ast)\geq 0,
+  \qquad \mu_i^\ast\geq 0,
+  \qquad \mu_i^\ast G_i(x^\ast)=0.
+\]
+La última ecuación es la holgura complementaria: solo las restricciones activas pueden tener multiplicador no nulo.
+
+\subsection{Condiciones suficientes de segundo orden}
+
+Para igualdad $H(x)=0$, se define el espacio tangente
+\[
+  T(x^\ast)=\{q\in\R^n: DH(x^\ast)q=0\}.
+\]
+Si existe $\lambda^\ast$ tal que las condiciones de primer orden se cumplen y
+\[
+  q^T\left[\Hess f(x^\ast)-\sum_{j=1}^p\lambda_j^\ast\Hess H_j(x^\ast)\right]q>0
+\]
+para todo $q\in T(x^\ast)$ no nulo, entonces $x^\ast$ es mínimo local.
+
+En el problema mixto con desigualdades activas, se añade el término correspondiente de $G_i$ con sus multiplicadores y se evalúa sobre el subespacio tangente definido por las restricciones activas y las igualdades.
+
+\newpage
+
+\tema{Tema 6. Optimización con restricciones: métodos de resolución}
+
+\subsection{Idea general}
+
+Los métodos numéricos para problemas con restricciones buscan equilibrar dos objetivos:
+\begin{itemize}
+  \item disminuir la función objetivo;
+  \item mantener o recuperar factibilidad.
+\end{itemize}
+Una iteración típica requiere una dirección de búsqueda $d_k$ y un paso $t_k>0$ tal que $x_{k+1}=x_k+t_kd_k$ sea aceptable.
+
+\subsection{Métodos de penalización}
+
+Para restricciones de igualdad
+\[
+\begin{cases}
+\min f(x),\\
+H(x)=0,
+\end{cases}
+\]
+se construye una familia de problemas sin restricciones
+\[
+  F(x,\rho)=f(x)+\rho P(x),
+  \qquad \rho>0,
+\]
+donde una penalización común es
+\[
+  P(x)=\frac12\norm{H(x)}^2.
+\]
+Al aumentar $\rho$, las violaciones de restricciones se vuelven más costosas.
+
+\begin{lstlisting}[style=pseudo,caption={Método de penalización}]
+Entrada: f, H, x0, rho0, beta>1, tolerancias epsf, epsr
+rho = rho0; x = x0
+Repetir:
+    Minimizar aproximadamente F(x,rho)=f(x)+rho*P(x)
+    Si norm(grad f(x)) < epsf y norm(H(x)) < epsr:
+        Parar
+    rho = beta*rho
+Salida: x
+\end{lstlisting}
+
+\paragraph{Ventaja.} Permite reutilizar métodos sin restricciones. \paragraph{Desventaja.} La factibilidad se alcanza en el límite; si el proceso se detiene temprano, la solución puede no ser factible.
+
+\subsection{Gradiente reducido}
+
+El método del gradiente reducido busca preservar factibilidad. Para igualdad $H(x)=0$, se usa la Lagrangiana
+\[
+  L(x,\lambda)=f(x)-\lambda^TH(x).
+\]
+El sistema de Newton asociado a las condiciones de primer orden puede escribirse como
+\[
+\begin{pmatrix}
+\Hess_{xx}L(x_k,\lambda_k) & -DH(x_k)^T\\
+-DH(x_k) & 0
+\end{pmatrix}
+\begin{pmatrix}
+q_k\\ v_k
+\end{pmatrix}
+=
+\begin{pmatrix}
+-\grad_xL(x_k,\lambda_k)\\ H(x_k)
+\end{pmatrix}.
+\]
+
+Para reducir el problema, se descompone la dirección $q_k$ usando bases del núcleo y de su complemento:
+\[
+  q_k=Z_kq_z+Y_kq_y.
+\]
+El componente $q_z$ mejora la función objetivo sobre direcciones tangentes y $q_y$ corrige la factibilidad imponiendo
+\[
+  H(x_k+Z_kq_z+Y_kq_y)=0.
+\]
+
+\subsection{Programación cuadrática secuencial (SQP)}
+
+SQP aproxima cada iteración mediante un subproblema cuadrático con restricciones linealizadas:
+\[
+\begin{cases}
+\min\limits_q \dfrac12 q^T\Hess_{xx}L(x_k,\lambda_k)q+q^T\grad_xL(x_k,\lambda_k),\\[4pt]
+DH(x_k)q+H(x_k)=0.
+\end{cases}
+\]
+El multiplicador del subproblema actualiza la estimación de $\lambda$. SQP es una de las familias más importantes para optimización no lineal con restricciones.
+
+\newpage
+
+\tema{Tema 7. El problema del viajante}
+
+\subsection{Fundamentos de teoría de grafos}
+
+Un grafo $G=(V,A)$ está formado por un conjunto finito de vértices $V$ y aristas o arcos $A$. Si las aristas tienen orientación, el grafo es dirigido; si no, es no dirigido. Conceptos básicos:
+\begin{itemize}
+  \item un \textbf{camino} es una secuencia de aristas consecutivas;
+  \item un camino es \textbf{simple} si no repite aristas;
+  \item un camino es \textbf{elemental} si no repite vértices;
+  \item un \textbf{circuito} es un camino cerrado;
+  \item un grafo es \textbf{conexo} si todo par de vértices está unido por algún camino;
+  \item un \textbf{árbol} es un grafo conexo sin circuitos;
+  \item un grafo completo $K_n$ conecta todo par de vértices.
+\end{itemize}
+
+\subsection{Matrices de adyacencia e incidencia}
+
+La matriz de adyacencia $A=[a_{ij}]$ de un grafo no ponderado se define como
+\[
+  a_{ij}=\begin{cases}
+  1,& \text{si existe arista entre }v_i\text{ y }v_j,\\
+  0,& \text{en otro caso.}
+  \end{cases}
+\]
+En grafos ponderados, $a_{ij}$ puede almacenar el peso. Las entradas de $A^k$ cuentan caminos de longitud $k$ entre vértices.
+
+La matriz de incidencia relaciona vértices con aristas: las filas representan vértices y las columnas aristas. En grafos no dirigidos, cada columna tiene dos entradas no nulas, salvo lazos según convención.
+
+\subsection{Complejidad y clases de problemas}
+
+La notación $O(f(n))$ describe el crecimiento asintótico de un algoritmo. En optimización combinatoria se distinguen:
+\begin{itemize}
+  \item problemas de optimización: encontrar una solución óptima;
+  \item problemas de evaluación: encontrar el valor óptimo;
+  \item problemas de reconocimiento: responder si existe solución con coste menor o igual que una cota.
+\end{itemize}
+
+Las clases $P$ y $NP$ clasifican problemas según complejidad polinomial determinista o verificabilidad/aceptación no determinista. El problema hamiltoniano y variantes del viajante se relacionan con problemas difíciles de la clase $NP$.
+
+\subsection{Caminos eulerianos y hamiltonianos}
+
+Un camino euleriano recorre cada arista exactamente una vez. En un grafo no dirigido conexo:
+\begin{itemize}
+  \item existe circuito euleriano si todos los vértices tienen grado par;
+  \item existe camino euleriano abierto si exactamente dos vértices tienen grado impar.
+\end{itemize}
+
+Un camino hamiltoniano recorre cada vértice exactamente una vez. Un circuito hamiltoniano además vuelve al vértice inicial. Determinar existencia de circuitos hamiltonianos es computacionalmente difícil.
+
+\subsection{Problema del viajante (TSP/PAV)}
+
+Dado un grafo completo ponderado $G=(V,A)$ con costes $c_{ij}$, el problema del viajante consiste en encontrar un circuito hamiltoniano de coste mínimo:
+\[
+  \min_{\sigma}\ c_{\sigma(n),\sigma(1)}+\sum_{k=1}^{n-1}c_{\sigma(k),\sigma(k+1)}.
+\]
+
+\subsection{Fuerza bruta}
+
+Fijando una ciudad inicial, se evalúan todas las permutaciones de las restantes. Para $n$ ciudades hay $(n-1)!$ recorridos dirigidos posibles y $(n-1)!/2$ circuitos no dirigidos equivalentes por simetría. La complejidad es $O(n!)$.
+
+\subsection{Método de Held--Karp}
+
+Held--Karp es programación dinámica exacta. Fijemos la ciudad $1$. Para $S\subseteq\{2,\ldots,n\}$ y $j\in S$, sea
+\[
+  C(S,j)=\text{coste mínimo de ir de }1\text{ a }j\text{ visitando exactamente }S.
+\]
+Inicialización:
+\[
+  C(\{j\},j)=d_{1j}.
+\]
+Recurrencia:
+\[
+  C(S,j)=\min_{i\in S\setminus\{j\}}\big(C(S\setminus\{j\},i)+d_{ij}\big).
+\]
+Cierre del ciclo:
+\[
+  \operatorname{OPT}=\min_{j\in\{2,\ldots,n\}}\big(C(\{2,\ldots,n\},j)+d_{j1}\big).
+\]
+La complejidad es $O(n^2 2^n)$, mucho mejor que fuerza bruta, aunque aún exponencial.
+
+\newpage
+
+\tema{Tema 8. Algoritmos genéticos}
+
+\subsection{Idea general}
+
+Los algoritmos genéticos son metaheurísticas inspiradas en selección natural. Mantienen una población de soluciones candidatas que evolucionan mediante selección, cruce, mutación y reemplazo.
+
+Terminología:
+\begin{itemize}
+  \item \textbf{fenotipo}: solución candidata;
+  \item \textbf{cromosoma}: codificación de la solución;
+  \item \textbf{gen}: componente del cromosoma;
+  \item \textbf{fitness} o aptitud: función que mide calidad de una solución.
+\end{itemize}
+
+\begin{lstlisting}[style=pseudo,caption={Estructura general de un algoritmo genético}]
+Generar poblacion inicial
+Evaluar fitness de cada individuo
+Mientras no se cumpla el criterio de parada:
+    Seleccionar padres
+    Cruzar padres para crear hijos
+    Mutar algunos genes
+    Evaluar hijos
+    Seleccionar nueva generacion
+Salida: mejor individuo encontrado
+\end{lstlisting}
+
+\subsection{Codificación binaria}
+
+En problemas binarios se representa cada individuo como
+\[
+  g\in\{0,1\}^N.
+\]
+Esta codificación es natural para variables de decisión sí/no, como mochila, selección de características o versiones discretizadas de variables reales.
+
+\subsection{Selección}
+
+La selección favorece individuos con mejor aptitud.
+\begin{itemize}
+  \item \textbf{Ruleta o proporcional}: si se maximiza una aptitud positiva,
+  \[
+    p_k=\frac{f(g_k)}{\sum_{j=1}^N f(g_j)}.
+  \]
+  \item \textbf{Ranking}: las probabilidades dependen del orden relativo, no del valor absoluto.
+  \item \textbf{Torneo}: se eligen $k$ individuos al azar y se selecciona el mejor.
+  \item \textbf{Elitista}: preserva directamente los mejores individuos.
+\end{itemize}
+
+\subsection{Cruce}
+
+Operadores típicos para cadenas binarias:
+\begin{itemize}
+  \item \textbf{One-point crossover}: se corta en una posición y se intercambian colas.
+  \item \textbf{$n$-point crossover}: se alternan segmentos determinados por varios cortes.
+  \item \textbf{Uniform crossover}: cada gen del hijo se elige de un padre con probabilidad usualmente $1/2$.
+\end{itemize}
+
+\subsection{Mutación}
+
+En mutación bit-flip, cada gen cambia de $0$ a $1$ o de $1$ a $0$ con probabilidad $p_m$. Se suele tomar $p_m$ pequeño para no destruir la información heredada.
+
+\subsection{Reemplazo}
+
+Estrategias:
+\begin{itemize}
+  \item reemplazo simple: la nueva población son los descendientes;
+  \item reemplazo elitista: se combinan padres e hijos y se conservan los mejores;
+  \item reemplazo con inmigrantes aleatorios: se introducen soluciones nuevas para evitar estancamiento.
+\end{itemize}
+
+\subsection{Problema de la mochila}
+
+Con pesos $p_i$, valores $v_i$ y capacidad $C_{\max}$:
+\[
+  x_i=\begin{cases}1,&\text{objeto }i\text{ entra},\\0,&\text{objeto }i\text{ no entra},\end{cases}
+\]
+\[
+  \max \sum_{i=1}^n v_ix_i,
+  \qquad \sum_{i=1}^n p_ix_i\leq C_{\max},
+  \qquad x_i\in\{0,1\}.
+\]
+Una forma de manejar infactibilidad es penalizar:
+\[
+  \operatorname{fitness}(x)=\sum_i v_ix_i-L(x),
+\]
+con
+\[
+  L(x)=\begin{cases}
+  0,& \sum_i p_ix_i\leq C_{\max},\\
+  M\left(\sum_i p_ix_i-C_{\max}\right),& \sum_i p_ix_i>C_{\max},
+  \end{cases}
+\]
+donde $M$ es grande.
+
+\subsection{Algoritmos genéticos para TSP}
+
+En TSP, un individuo se codifica como una permutación
+\[
+  g=(\sigma(1),\ldots,\sigma(n)).
+\]
+Los cruces binarios clásicos pueden producir vértices repetidos, por lo que se usan operadores que preservan permutaciones, como cruce cíclico, partially matched crossover o order crossover. La mutación puede consistir en intercambiar dos ciudades, invertir un segmento o desplazar una ciudad.
+
+\newpage
+
+\tema{Tema 9. Algoritmos de enjambre}
+
+\subsection{Principios generales}
+
+Los algoritmos de enjambre son metaheurísticas poblacionales inspiradas en comportamientos colectivos. Se apoyan en:
+\begin{itemize}
+  \item \textbf{autoorganización}: el sistema alcanza patrones útiles sin control central;
+  \item \textbf{división de tareas}: distintos individuos exploran regiones o funciones parciales del problema;
+  \item \textbf{retroalimentación}: se refuerzan regiones prometedoras y se evita convergencia prematura mediante aleatoriedad.
+\end{itemize}
+
+\subsection{Colonia de hormigas (ACO)}
+
+ACO es útil para problemas de caminos, especialmente TSP. La probabilidad de que la hormiga $k$ pase de $i$ a $j$ es
+\[
+ p_{ij}^k(t)=
+ \begin{cases}
+ \dfrac{\tau_{ij}(t)^\alpha\eta_{ij}^\beta}{\sum\limits_{\ell\in J_i^k}\tau_{i\ell}(t)^\alpha\eta_{i\ell}^\beta},& j\in J_i^k,\\[10pt]
+ 0,& j\notin J_i^k,
+ \end{cases}
+\]
+donde $\tau_{ij}$ es feromona, $\eta_{ij}=1/d_{ij}$ es visibilidad, $J_i^k$ son nodos factibles, y $\alpha,\beta$ controlan la importancia relativa de feromona y distancia.
+
+Si la hormiga $k$ recorre el camino $T^k(t)$ de longitud $L^k(t)$, deposita
+\[
+ \Delta\tau_{ij}^k(t)=
+ \begin{cases}
+ Q/L^k(t),& (i,j)\in T^k(t),\\
+ 0,& \text{en otro caso.}
+ \end{cases}
+\]
+La actualización global es
+\[
+  \tau_{ij}(t+1)=(1-\rho)\tau_{ij}(t)+\sum_{k=1}^m\Delta\tau_{ij}^k(t),
+\]
+donde $\rho$ controla evaporación.
+
+\subsection{Enjambre de partículas (PSO)}
+
+Cada partícula tiene posición $x_i^t$, velocidad $v_i^t$, mejor posición personal $p_i^t$ y mejor posición global $p_g^t$. El esquema estándar es
+\[
+  v_{id}^{t+1}=w v_{id}^{t}+c_1R_1(p_{id}^{t}-x_{id}^{t})+c_2R_2(p_{gd}^{t}-x_{id}^{t}),
+\]
+\[
+  x_{id}^{t+1}=x_{id}^{t}+v_{id}^{t+1}.
+\]
+Aquí $R_1,R_2\sim U(0,1)$, $w$ es inercia, $c_1$ componente cognitiva y $c_2$ componente social.
+
+\begin{lstlisting}[style=pseudo,caption={PSO básico para minimización}]
+Inicializar posiciones x_i y velocidades v_i
+p_i = x_i para cada particula
+p_g = mejor p_i
+Mientras no se cumpla criterio de parada:
+    Para cada particula i:
+        v_i = w*v_i + c1*r1*(p_i-x_i) + c2*r2*(p_g-x_i)
+        x_i = x_i + v_i
+        Si f(x_i) < f(p_i): p_i = x_i
+    Actualizar p_g como el mejor p_i
+Salida: p_g
+\end{lstlisting}
+
+Valores grandes de $w$ favorecen exploración; valores pequeños favorecen convergencia.
+
+\subsection{Abejas artificiales}
+
+El algoritmo de abejas artificiales distingue abejas empleadas, observadoras y exploradoras. Las fuentes de alimento representan soluciones. Una fuente vecina se genera, por ejemplo, como
+\[
+  v_{id}=x_{id}+R_e(x_{id}-x_{kd}),
+\]
+donde $k$ es otra fuente y $R_e$ es aleatorio. Las observadoras escogen fuentes con probabilidad proporcional al fitness
+\[
+  p_i=\frac{F(x_i)}{\sum_j F(x_j)}.
+\]
+Si una fuente no mejora tras cierto número de iteraciones, se abandona y una exploradora genera una nueva fuente aleatoria.
+
+\subsection{Luciérnagas / enjambres con luciferina}
+
+Cada luciérnaga tiene posición $x_i(t)$, luciferina $l_i(t)$ y radio de búsqueda $r_i(t)$. Se actualiza la luciferina mediante
+\[
+  l_i(t)=(1-\alpha)l_i(t-1)+\gamma f(x_i(t)).
+\]
+Una luciérnaga se mueve hacia otra más brillante dentro de su radio:
+\[
+  x_i(t)=x_i(t-1)+s\frac{x_k(t-1)-x_i(t-1)}{\norm{x_k(t-1)-x_i(t-1)}}.
+\]
+La probabilidad de elegir la luciérnaga $k$ puede ser
+\[
+  p_{ik}(t)=\frac{l_k(t)-l_i(t)}{\sum_{j\in B_i(t)}(l_j(t)-l_i(t))},
+\]
+si $B_i(t)$ contiene vecinas más brillantes. El radio se adapta como
+\[
+  r_i(t+1)=\min\{r_s,\max\{0,r_i(t)+\beta(n_d-n_i(t))\}\}.
+\]
+
+\newpage
+
+\section{Apéndice A. Diferenciación numérica por diferencias finitas}
+
+La derivada puede aproximarse mediante cocientes incrementales. Para paso $h>0$:
+\[
+  f'(x)=\lim_{h\to 0}\frac{f(x+h)-f(x)}{h}.
+\]
+Las aproximaciones de diferencias finitas se derivan mediante desarrollos de Taylor.
+
+\subsection{Primera derivada}
+
+Diferencia hacia delante de orden $O(h)$:
+\[
+  f'(x)\approx \frac{f(x+h)-f(x)}{h}.
+\]
+Diferencia hacia atrás de orden $O(h)$:
+\[
+  f'(x)\approx \frac{f(x)-f(x-h)}{h}.
+\]
+Diferencia centrada de orden $O(h^2)$:
+\[
+  f'(x)\approx \frac{f(x+h)-f(x-h)}{2h}.
+\]
+Diferencia centrada de orden $O(h^4)$:
+\[
+  f'(x)\approx \frac{-f(x+2h)+8f(x+h)-8f(x-h)+f(x-2h)}{12h}.
+\]
+
+\subsection{Segunda derivada}
+
+Diferencia centrada de orden $O(h^2)$:
+\[
+  f''(x)\approx \frac{f(x+h)-2f(x)+f(x-h)}{h^2}.
+\]
+Diferencia centrada de orden $O(h^4)$:
+\[
+  f''(x)\approx \frac{-f(x+2h)+16f(x+h)-30f(x)+16f(x-h)-f(x-2h)}{12h^2}.
+\]
+
+\subsection{Fórmulas unilaterales de segundo orden}
+
+En extremos de un intervalo o de una malla se usan fórmulas unilaterales:
+\[
+  f'(x)\approx \frac{-3f(x)+4f(x+h)-f(x+2h)}{2h},
+\]
+\[
+  f'(x)\approx \frac{3f(x)-4f(x-h)+f(x-2h)}{2h},
+\]
+\[
+  f''(x)\approx \frac{2f(x)-5f(x+h)+4f(x+2h)-f(x+3h)}{h^2},
+\]
+\[
+  f''(x)\approx \frac{2f(x)-5f(x-h)+4f(x-2h)-f(x-3h)}{h^2}.
+\]
+
+\paragraph{Regla práctica.} En datos tabulados se usan diferencias hacia delante en el extremo izquierdo, hacia atrás en el extremo derecho y centradas en puntos interiores.
+
+\newpage
+
+\section{Apéndice B. Estructura propuesta para la librería}
+
+La fase siguiente puede organizarse como una librería de MATLAB y una versión equivalente en Python. La correspondencia sugerida es:
+
+\begingroup
+\footnotesize
+\begin{longtable}{p{0.22\textwidth}p{0.43\textwidth}p{0.25\textwidth}}
+\toprule
+Bloque & MATLAB & Python propuesto\\
+\midrule
+Diferenciación finita & funciones auxiliares & \texttt{finite\_differences.py}\\
+Búsqueda 1D & \texttt{Busqueda\_Dicotomica.m} & \texttt{one\_dimensional.py}\\
+Newton & \texttt{Metodo\_Newton.m} & \texttt{unconstrained.py}\\
+Simplex & \texttt{Metodo\_Simplex\_Tablas.m} & \texttt{linear\_programming.py}\\
+Simplex 2D & \texttt{MetodoSimplexDosDimensiones.m} & \texttt{linear\_programming.py}\\
+TSP Held--Karp & \texttt{HeldKarp\_gen.m} & \texttt{tsp.py}\\
+PSO & \texttt{PSO.m} & \texttt{swarm.py}\\
+Probabilidades/selección & \texttt{Probabilidades.m} & \texttt{genetic.py}\\
+Funciones objetivo auxiliares & \texttt{funcionrr.m}, \texttt{Funcion\_Principal.m} & \texttt{objectives.py}, ejemplos\\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\subsection{Convención de resultados}
+
+Para unificar salidas, cada algoritmo debería devolver:
+\begin{itemize}
+  \item solución aproximada $x^\ast$;
+  \item valor $f(x^\ast)$;
+  \item número de iteraciones;
+  \item historial de iterados;
+  \item bandera de convergencia;
+  \item mensaje de diagnóstico.
+\end{itemize}
+
+En Python se puede usar una clase de resultado:
+\begin{lstlisting}[style=pseudo,caption={Interfaz sugerida en Python}]
+@dataclass
+class OptimizationResult:
+    x: np.ndarray
+    fun: float
+    nit: int
+    success: bool
+    message: str
+    history: dict
+\end{lstlisting}
+
+\subsection{Módulos propuestos}
+
+\begin{itemize}
+  \item \texttt{optlib/finite\_differences.py}: gradientes y Hessianas numéricas.
+  \item \texttt{optlib/line\_search.py}: Armijo, Wolfe, sección áurea, Fibonacci.
+  \item \texttt{optlib/one\_dimensional.py}: búsqueda dicotómica, interpolación, bisección, Newton 1D.
+  \item \texttt{optlib/unconstrained.py}: Newton, gradiente, cuasi-Newton.
+  \item \texttt{optlib/linear\_programming.py}: forma estándar, simplex, tablas.
+  \item \texttt{optlib/constrained.py}: penalización, gradiente reducido, SQP básico.
+  \item \texttt{optlib/graphs.py}: matrices de adyacencia/incidencia, caminos.
+  \item \texttt{optlib/tsp.py}: fuerza bruta y Held--Karp.
+  \item \texttt{optlib/genetic.py}: selección, cruce, mutación, mochila, TSP.
+  \item \texttt{optlib/swarm.py}: PSO, ACO, abejas y luciérnagas.
+\end{itemize}
+
+\section*{Cierre}
+\addcontentsline{toc}{section}{Cierre}
+
+Siguiente fase: construir la librería con pruebas mínimas y ejemplos equivalentes en MATLAB y Python.
+
+\end{document}

@@ -1,0 +1,160 @@
+\section{Value at Risk}
+
+\subsection{Definici\'on e interpretaci\'on}
+
+El Value at Risk resume la p\'erdida potencial de una cartera en un horizonte temporal $h$ y con un nivel de confianza $\alpha$. Si $L$ es la p\'erdida de la cartera, el VaR se define como el cuantil de la distribuci\'on de p\'erdidas:
+\begin{equation}
+  \VaR_{\alpha}(L)=q_{\alpha}(L)=\inf\{x\in\mathbb{R}:F_L(x)\geq \alpha\}.
+\end{equation}
+
+Por ejemplo, un VaR diario al 99\% de 1 mill\'on de euros significa que, bajo el modelo y condiciones asumidas, en el 99\% de los d\'ias la p\'erdida no deber\'ia superar 1 mill\'on de euros. No significa que la p\'erdida m\'axima absoluta sea 1 mill\'on: el VaR es un estad\'istico, no una cota determinista.
+
+En t\'erminos de P\&L,
+\begin{equation}
+  L=-\PnL.
+\end{equation}
+Por tanto, si se trabaja con una muestra de $\PnL$, el VaR puede obtenerse como el negativo del percentil izquierdo:
+\begin{equation}
+  \VaR_{\alpha} = -\operatorname{Percentil}_{1-\alpha}(\PnL).
+\end{equation}
+
+\subsection{Vector de p\'erdidas y ganancias}
+
+Todas las metodolog\'ias de VaR tienen una pieza com\'un: generar o aproximar un vector de resultados posibles
+\begin{equation}
+  \{\PnL_1,\PnL_2,\ldots,\PnL_n\}.
+\end{equation}
+Las diferencias entre metodolog\'ias est\'an en c\'omo se construye ese vector:
+\begin{itemize}
+  \item el VaR hist\'orico usa retornos observados en el pasado;
+  \item el VaR param\'etrico usa volatilidades, correlaciones y una distribuci\'on asumida;
+  \item el VaR Monte Carlo genera escenarios aleatorios con un modelo estad\'istico o financiero.
+\end{itemize}
+
+\subsection{VaR param\'etrico}
+
+El VaR param\'etrico, tambi\'en llamado varianza-covarianza o delta-normal, asume que los factores de riesgo tienen una distribuci\'on conocida, normalmente normal multivariante. Si $R$ es el vector de retornos y
+\begin{equation}
+  R\sim\N(\mu,\Sigma),
+\end{equation}
+la rentabilidad de una cartera lineal con pesos $w$ es
+\begin{equation}
+  R_p=w^\top R.
+\end{equation}
+Por tanto,
+\begin{equation}
+  \mu_p=w^\top\mu, \qquad \sigma_p=\sqrt{w^\top\Sigma w}.
+\end{equation}
+
+La p\'erdida normal aproximada para horizonte $h$ es
+\begin{equation}
+  \VaR_{\alpha}=V_0\left[-\mu_p h + z_{\alpha}\sigma_p\sqrt{h}\right],
+\end{equation}
+donde $V_0$ es el valor de mercado de la cartera y $z_{\alpha}=N^{-1}(\alpha)$ es el cuantil normal positivo para el nivel de confianza.
+
+En una formulaci\'on por vector de VaRs individuales y matriz de correlaci\'on $\rho$:
+\begin{equation}
+  \VaR_{cartera}=\sqrt{v^\top\rho v},
+\end{equation}
+donde $v=(\VaR_1,\ldots,\VaR_n)^\top$.
+
+\paragraph{Limitaci\'on en opciones.} En carteras con opcionalidad, la relaci\'on precio-factor no es lineal. Por ello, el VaR delta-normal puede subestimar o sobreestimar el riesgo si la gamma, vega o vanna son relevantes. En estos casos se usan aproximaciones delta-gamma, simulaci\'on hist\'orica con revaluaci\'on completa o Monte Carlo.
+
+\subsection{VaR hist\'orico}
+
+El VaR hist\'orico aplica movimientos observados en el pasado a la cartera actual. Para una serie de precios $P_t$, los retornos logar\'itmicos son
+\begin{equation}
+  r_t=\ln\left(\frac{P_t}{P_{t-1}}\right).
+\end{equation}
+El precio simulado bajo el escenario hist\'orico $i$ se obtiene como
+\begin{equation}
+  P_i^{sim}=P_0 e^{r_i}.
+\end{equation}
+Tras revalorar la cartera bajo cada escenario se genera el vector $\PnL_i$. El VaR es
+\begin{equation}
+  \VaR_{\alpha}^{hist}=-\operatorname{Percentil}_{1-\alpha}(\PnL_1,\ldots,\PnL_n).
+\end{equation}
+
+Sus ventajas son la sencillez, la intuici\'on y la posibilidad de capturar distribuciones no normales. Sus limitaciones son la dependencia de la ventana hist\'orica, el problema de datos ausentes o poco representativos y la lentitud para adaptarse a cambios recientes de volatilidad si todas las observaciones tienen el mismo peso.
+
+\subsection{VaR hist\'orico ponderado}
+
+Para dar mayor importancia a escenarios recientes puede usarse un esquema exponencial. Si hay $n$ escenarios cronol\'ogicos y el m\'as reciente recibe m\'as peso, una forma habitual es
+\begin{equation}
+  w_i=\frac{(1-\lambda)\lambda^{n-i}}{1-\lambda^n}, \qquad i=1,\ldots,n,
+\end{equation}
+donde $\lambda\in(0,1)$. Valores de $\lambda$ cercanos a 1 discriminan poco; valores menores dan mucha importancia a los datos recientes.
+
+El percentil ponderado se calcula ordenando las p\'erdidas de menor a mayor y acumulando sus pesos hasta alcanzar el nivel de confianza.
+
+\subsection{VaR Monte Carlo}
+
+El VaR Monte Carlo simula escenarios aleatorios de factores de riesgo. Si se asume normalidad multivariante,
+\begin{equation}
+  R = \mu + LZ,
+\end{equation}
+donde $Z\sim\N(0,I)$ y $L$ es la matriz de Cholesky de $\Sigma$, de modo que
+\begin{equation}
+  LL^\top=\Sigma.
+\end{equation}
+Cada escenario se aplica a la cartera actual, se revalora y se calcula $\PnL_i$. El VaR se obtiene como percentil de la distribuci\'on simulada.
+
+Monte Carlo es flexible y permite carteras no lineales, pero depende del modelo de generaci\'on de escenarios y puede ser costoso computacionalmente.
+
+\subsection{Expected Shortfall}
+
+El Expected Shortfall mide la p\'erdida media condicionada a superar el VaR. Para una distribuci\'on continua:
+\begin{equation}
+  \ES_{\alpha}=\E[L\mid L\geq \VaR_{\alpha}].
+\end{equation}
+Una definici\'on general es
+\begin{equation}
+  \ES_{\alpha}=\frac{1}{1-\alpha}\int_{\alpha}^{1}\VaR_u(L)\,du.
+\end{equation}
+
+El VaR identifica un punto de la cola; el ES resume la severidad media m\'as all\'a de ese punto. Por ello, el ES suele ser m\'as informativo en distribuciones con colas pesadas.
+
+\subsection{Stressed VaR}
+
+El Stressed VaR usa una ventana hist\'orica de estr\'es relevante para las posiciones actuales. Su objetivo es evitar que una ventana reciente de baja volatilidad produzca un consumo de capital demasiado bajo. De forma simplificada:
+\begin{equation}
+  \VaR^{stress}_{\alpha,h}=\VaR_{\alpha,h}\left(\text{escenarios de una ventana estresada}\right).
+\end{equation}
+
+La tesis de apoyo compara VaR por percentil, VaR por percentil ponderado, SVaR y ES. Una conclusi\'on operativa interesante es usar como referencia el m\'aximo entre el VaR por percentil y el VaR por percentil ponderado, ya que puede reducir excesos de backtesting y generar un consumo de capital m\'as estable.
+
+\subsection{Backtesting}
+
+El backtesting compara las p\'erdidas realizadas contra el VaR estimado el d\'ia anterior. Si $L_t$ es la p\'erdida realizada y $\VaR_{t-1}$ el VaR reportado previamente, hay excepci\'on si
+\begin{equation}
+  L_t > \VaR_{t-1}.
+\end{equation}
+
+Para un VaR al 99\%, se esperar\'ian aproximadamente $1\%$ de excepciones bajo un modelo correcto. En una ventana de 250 observaciones, esto equivale a unas 2.5 excepciones esperadas. El uso regulatorio suele clasificar el modelo en zonas seg\'un el n\'umero de excepciones.
+
+\subsection{Ejemplo Python}
+
+La implementaci\'on base est\'a en \texttt{../code/var\_models.py}. Ejemplo de uso:
+
+\begin{lstlisting}
+import pandas as pd
+from var_models import (
+    log_returns, portfolio_pnl_from_returns, historical_var,
+    weighted_historical_var, parametric_var_cov,
+    monte_carlo_var, expected_shortfall, backtest_var
+)
+
+prices = pd.read_csv("precios.csv", index_col=0, parse_dates=True)
+returns = log_returns(prices)
+weights = pd.Series({"EQ": 0.5, "FX": 0.3, "COM": 0.2})
+portfolio_value = 1_000_000
+
+pnl = portfolio_pnl_from_returns(returns, weights, portfolio_value)
+var_h = historical_var(pnl, confidence=0.99)
+var_w = weighted_historical_var(pnl, confidence=0.99, lambda_decay=0.97)
+var_p = parametric_var_cov(returns, weights, portfolio_value, confidence=0.99)
+var_mc = monte_carlo_var(returns, weights, portfolio_value, confidence=0.99)
+es_h = expected_shortfall(pnl, confidence=0.99)
+
+print(var_h, var_w, max(var_h, var_w), var_p, var_mc, es_h)
+\end{lstlisting}

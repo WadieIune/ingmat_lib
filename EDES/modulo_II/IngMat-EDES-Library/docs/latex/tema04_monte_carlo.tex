@@ -1,0 +1,41 @@
+\section{Tema 4: Simulación numérica con Monte Carlo}
+
+\subsection{Objetivo}
+El método de Monte Carlo aproxima magnitudes probabilísticas mediante muestreo repetido. En EDAs se usa para propagar incertidumbre desde entradas aleatorias hasta soluciones numéricas o analíticas.
+
+\subsection{Estimadores básicos}
+Si \(Y=g(U)\) es una salida aleatoria y generamos \(Y_1,\ldots,Y_N\), entonces
+\[
+\widehat{\mathbb E}[Y]=\frac{1}{N}\sum_{i=1}^N Y_i,
+\qquad
+\widehat{\operatorname{Var}}(Y)=\frac{1}{N-1}\sum_{i=1}^N (Y_i-\widehat{\mathbb E}[Y])^2.
+\]
+Un intervalo aproximado para la media, usando normalidad asintótica, es
+\[
+\widehat{\mathbb E}[Y]\pm z_{1-\alpha/2}\frac{\widehat\sigma_Y}{\sqrt N}.
+\]
+
+\subsection{EDA con condición inicial aleatoria}
+Para el modelo
+\[
+C'(t)=a-bC(t),\qquad C(0)=C_0,
+\]
+la solución es
+\[
+C(t)=\frac{a}{b}+\left(C_0-\frac{a}{b}\right)e^{-bt}.
+\]
+Si \(C_0\) es aleatoria, \(C(t)\) es un PE. Monte Carlo permite estimar la media y la varianza sin calcular integrales analíticas.
+
+\subsection{Algoritmo}
+\begin{enumerate}
+\item Fijar una rejilla temporal \(t_0,\ldots,t_m\).
+\item Muestrear \(N\) entradas aleatorias \(C_0^{(i)}\).
+\item Resolver el PVI para cada muestra.
+\item Estimar media, varianza, cuantiles e intervalos de confianza en cada tiempo.
+\end{enumerate}
+
+\subsection{Script asociado}
+\begin{itemize}
+\item \texttt{examples/tema04\_monte\_carlo\_eda.py}: reproduce el laboratorio de una sustancia química con \(C_0\sim U(0,50)\), generando media y varianza por Monte Carlo.
+\item Funciones de librería: \texttt{monte\_carlo\_linear\_decay}, \texttt{solve\_random\_ode\_monte\_carlo}.
+\end{itemize}

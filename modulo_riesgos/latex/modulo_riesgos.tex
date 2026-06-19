@@ -1,0 +1,88 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[spanish,es-noquoting]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,longtable,array,multirow}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage{float}
+
+\geometry{margin=2.5cm}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\setlist[itemize]{topsep=3pt,itemsep=2pt,parsep=0pt}
+\setlist[enumerate]{topsep=3pt,itemsep=2pt,parsep=0pt}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{M\'odulo de Riesgos}
+\rhead{Opciones, VaR y ALM}
+\cfoot{\thepage}
+
+\definecolor{codegray}{rgb}{0.95,0.95,0.95}
+\definecolor{codeframe}{rgb}{0.75,0.75,0.75}
+\lstdefinestyle{pythonstyle}{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codegray},
+  frame=single,
+  rulecolor=\color{codeframe},
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=4,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  keywordstyle=\color{blue!60!black},
+  commentstyle=\color{green!40!black},
+  stringstyle=\color{red!50!black}
+}
+\lstset{style=pythonstyle}
+
+\newcommand{\VaR}{\operatorname{VaR}}
+\newcommand{\ES}{\operatorname{ES}}
+\newcommand{\PnL}{\operatorname{P\&L}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+
+\title{\textbf{M\'odulo de Riesgos}\\\large Riesgos en carteras de opciones, Value at Risk y riesgo estructural y de liquidez}
+\author{IngMat-Library}
+\date{Versi\'on inicial}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Este documento constituye una primera versi\'on del m\'odulo de riesgos. El material se organiza en tres bloques: (i) riesgos en carteras de opciones y productos estructurados, (ii) metodolog\'ias de Value at Risk y Expected Shortfall, y (iii) riesgo estructural de balance y riesgo de liquidez. La carpeta \texttt{code/} contiene implementaciones de apoyo en Python para Black-Scholes, griegas, P\&L por Taylor, VaR hist\'orico, VaR param\'etrico, VaR Monte Carlo, backtesting, sensibilidad de margen/valor, LCR y NSFR.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\input{sections/00_introduccion}
+\input{sections/01_opciones}
+\input{sections/02_var}
+\input{sections/03_alm_liquidez}
+\input{sections/04_ejercicios}
+\input{sections/05_anexos}
+
+\begin{thebibliography}{9}
+\bibitem{mod19opciones} Programa integral de Riesgos de Mercado, M\'odulo XIX: Gesti\'on del riesgo en las carteras de opciones.
+\bibitem{mod6var} Plan Curricular de Riesgos de Mercado, M\'odulo 6: Medidas generales de riesgos de mercado: Value at Risk y Earnings at Risk.
+\bibitem{mod7var} Plan Curricular de Riesgos de Mercado, M\'odulo 7: M\'etodos anal\'iticos para el c\'alculo de VaR y herramientas de gesti\'on.
+\bibitem{mod8var} Plan Curricular de Riesgos de Mercado, M\'odulo 8: M\'etodos de simulaci\'on para el c\'alculo de VaR: hist\'orica y Monte Carlo.
+\bibitem{alm} Riesgo Estructural y Liquidez, presentaci\'on ALM, IRRBB, LCR y NSFR.
+\bibitem{taylor} Greeks as PnL Decomposition Tools: Taylor expansion framework.
+\bibitem{dgsk} Teo Li Hui, Comparison of Value-at-Risk using Delta-Gamma Approximation with Higher Order Approach, National University of Singapore, 2006.
+\bibitem{tesisvar} Pedro Alvaro Arevalo de Pablos, Indicadores optimos de consumo de capital en situaciones de crisis: analisis del comportamiento del Value at Risk por percentil y percentil ponderado, Universidad Complutense de Madrid, 2016.
+\end{thebibliography}
+
+\end{document}

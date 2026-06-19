@@ -1,0 +1,43 @@
+\section{Tema 1: Preliminares de variables aleatorias}
+
+\subsection{Objetivo}
+El primer tema fija el lenguaje probabilístico mínimo: espacio de probabilidad, variables aleatorias discretas y continuas, funciones de masa o densidad, función de distribución, momentos, truncamiento y transformación de variables. Estos conceptos son la base para describir la incertidumbre de condiciones iniciales, parámetros y salidas de EDAs y EDEs.
+
+\subsection{Ideas clave}
+Sea \((\Omega,\mathcal F,P)\) un espacio de probabilidad. Una variable aleatoria es una aplicación medible \(X:\Omega\to\mathbb R\). Si toma un conjunto finito o numerable de valores se describe mediante una función de masa \(p_X(x_i)=P(X=x_i)\); si toma valores en un dominio continuo se describe mediante una densidad \(f_X\), con \(f_X(x)\ge 0\) y \(\int_{D(X)}f_X(x)\,dx=1\).
+
+La función de distribución acumulada es
+\[
+F_X(x)=P(X\le x),
+\]
+y está definida para todo \(x\in\mathbb R\). Para variables continuas,
+\[
+F_X(x)=\int_{-\infty}^{x} f_X(s)\,ds.
+\]
+
+La esperanza y la varianza resumen localización y dispersión:
+\[
+\mathbb E[X]=\int_{D(X)} x f_X(x)\,dx,\qquad
+\operatorname{Var}(X)=\mathbb E[X^2]-\mathbb E[X]^2.
+\]
+El momento de orden \(k\) respecto del origen es \(\alpha_k=\mathbb E[X^k]\); el momento central es \(\mu_k=\mathbb E[(X-\mathbb E[X])^k]\).
+
+\subsection{Variables truncadas}
+Si \(X\) tiene densidad \(f_X\) y queremos restringirla a \([a,b]\subset D(X)\), la densidad truncada es
+\[
+f_{\widehat X}(x)=\frac{f_X(x)}{F_X(b)-F_X(a)},\qquad x\in[a,b].
+\]
+Este recurso es importante para modelar porcentajes, tasas positivas o magnitudes físicas no negativas.
+
+\subsection{Transformación unidimensional}
+Si \(Y=g(X)\), con \(g\) monótona e inversa diferenciable, entonces
+\[
+f_Y(y)=f_X(g^{-1}(y))\left|\frac{d}{dy}g^{-1}(y)\right|.
+\]
+Ejemplo: si \(Y=e^X\) y \(X\sim N(\mu,\sigma^2)\), entonces \(Y\) es log-normal.
+
+\subsection{Script asociado}
+\begin{itemize}
+\item \texttt{examples/tema01\_variables.py}: compara una Beta truncada con su densidad original y calcula la densidad de \(Y=X^2\), \(X\sim U(0,a)\), por transformación.
+\item Funciones de librería: \texttt{beta\_truncated\_pdf}, \texttt{transform\_pdf\_1d}, \texttt{lognormal\_pdf\_from\_normal}.
+\end{itemize}

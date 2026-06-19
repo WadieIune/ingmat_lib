@@ -1,0 +1,144 @@
+\section{Riesgo estructural y de liquidez}
+
+\subsection{ALM y riesgo estructural}
+
+El riesgo estructural surge de la gesti\'on de las partidas del balance, especialmente del banking book. A diferencia del riesgo de mercado del trading book, el foco no es s\'olo el precio diario de posiciones negociables, sino la sensibilidad del margen financiero, del valor econ\'omico del balance y de la estructura de financiaci\'on.
+
+Los riesgos estructurales relevantes son:
+\begin{itemize}
+  \item riesgo de tipo de inter\'es del banking book, IRRBB;
+  \item riesgo de tipo de cambio estructural;
+  \item riesgo de spread en carteras ALCO;
+  \item riesgo de liquidez;
+  \item riesgo de capital y, en algunos grupos, riesgo de pensiones.
+\end{itemize}
+
+\subsection{IRRBB}
+
+El IRRBB mide el impacto de cambios en tipos de inter\'es sobre el margen y el valor econ\'omico del balance. Sus fuentes principales son:
+
+\begin{longtable}{p{0.25\textwidth}p{0.65\textwidth}}
+\toprule
+Fuente & Descripci\'on \\
+\midrule
+Riesgo de repreciaci\'on & Desajustes temporales entre vencimientos o revisiones de tipo de activos y pasivos. \\
+Riesgo de curva & Cambios paralelos y no paralelos de la curva: nivel, pendiente y curvatura. \\
+Riesgo de base & Diferencias entre \'indices o curvas de referencia de activos y pasivos. \\
+Riesgo de opcionalidad & Opciones impl\'icitas o expl\'icitas: prepagos, cancelaciones, floors, caps y comportamientos de clientes. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Opcionalidad comportamental}
+
+Muchas partidas del banking book no tienen vencimiento contractual claro o no se comportan como indica su contrato. Por ello se desarrollan modelos de comportamiento para:
+\begin{itemize}
+  \item cuentas a la vista sin vencimiento contractual;
+  \item dep\'ositos a plazo con cancelaci\'on anticipada;
+  \item pr\'estamos con prepago;
+  \item exposiciones dudosas y recuperaciones esperadas;
+  \item trasvase de saldos entre cuentas a la vista, dep\'ositos y fondos.
+\end{itemize}
+
+La calidad de estos modelos es esencial: una sensibilidad de margen o valor puede cambiar de forma material si se asignan duraciones comportamentales distintas a los dep\'ositos o si cambian los supuestos de prepago.
+
+\subsection{Gap de reprecio}
+
+El gap de reprecio agrupa activos y pasivos seg\'un el momento en que vencen o revisan tipo. Para cada bucket $i$:
+\begin{equation}
+  GAP_i = Activos_i - Pasivos_i.
+\end{equation}
+
+Un gap positivo implica que hay m\'as activos que pasivos reprecian en ese bucket; una subida de tipos tender\'ia a mejorar el margen en ese tramo. Un gap negativo indica lo contrario.
+
+\begin{equation}
+  GAP^{acum}_k = \sum_{i=1}^{k} GAP_i.
+\end{equation}
+
+\subsection{Sensibilidad de NII/NIM}
+
+El NII, o margen financiero, se aproxima como ingresos por intereses de activos menos costes financieros de pasivos. Una sensibilidad simple ante shocks de tipos es
+\begin{equation}
+  \Delta NII \approx \sum_i GAP_i\cdot \Delta r_i\cdot \tau_i,
+\end{equation}
+donde $\tau_i$ es la fracci\'on de a\~no del bucket y $\Delta r_i$ es el shock de tipos aplicado.
+
+El an\'alisis puede realizarse con shocks paralelos, shocks por bucket, escenarios de pendiente o escenarios regulatorios. En implementaciones m\'as realistas se incorporan renovaciones, nuevo negocio, betas de dep\'ositos, floors y l\'imites comerciales.
+
+\subsection{Sensibilidad de EVE/MVE}
+
+El Economic Value of Equity mide el valor actual neto de activos menos pasivos:
+\begin{equation}
+  EVE = PV(Activos)-PV(Pasivos).
+\end{equation}
+Si $CF_i$ son flujos de caja y $r_i$ las tasas de descuento,
+\begin{equation}
+  PV=\sum_i \frac{CF_i}{(1+r_i)^{t_i}}.
+\end{equation}
+La sensibilidad de EVE ante un escenario de tipos es
+\begin{equation}
+  \Delta EVE = EVE^{shock}-EVE^{base}.
+\end{equation}
+
+Mientras NII mira el impacto en resultados de corto/medio plazo, EVE mide el impacto sobre el valor econ\'omico de todos los flujos futuros.
+
+\subsection{Riesgo de liquidez}
+
+El riesgo de liquidez es la posibilidad de no poder cumplir obligaciones de pago a vencimiento, o de hacerlo s\'olo a un coste excesivo. Puede materializarse por salidas inesperadas de dep\'ositos, cierre de mercados mayoristas, rebajas de rating, haircuts m\'as severos, encarecimiento de la financiaci\'on o ventas forzadas de activos.
+
+Se distinguen tres horizontes:
+\begin{itemize}
+  \item \textbf{Intrad\'ia}: desfases entre pagos y cobros dentro del d\'ia.
+  \item \textbf{Corto plazo}: necesidades de liquidez bajo stress a 30 d\'ias.
+  \item \textbf{Estructural}: estabilidad de financiaci\'on a medio y largo plazo.
+\end{itemize}
+
+\subsection{Buffer de liquidez}
+
+El buffer de liquidez se compone de activos l\'iquidos y libres de cargas que pueden convertirse en caja. Una clasificaci\'on habitual diferencia:
+\begin{itemize}
+  \item nivel 1: caja, bancos centrales y deuda p\'ublica elegible;
+  \item nivel 2: covered bonds, ABS elegibles, renta fija corporativa y renta variable elegible;
+  \item otros elegibles: activos que pueden ser pignorados o usados en facilidades;
+  \item resto de activos no elegibles.
+\end{itemize}
+
+\subsection{LCR}
+
+El Liquidity Coverage Ratio mide la suficiencia de activos l\'iquidos de alta calidad ante salidas netas a 30 d\'ias:
+\begin{equation}
+  LCR=\frac{HQLA}{Salidas\ netas\ de\ caja\ a\ 30\ dias}\geq 100\%.
+\end{equation}
+Las entradas esperadas suelen estar limitadas regulatoriamente para evitar que el ratio dependa excesivamente de cobros inciertos.
+
+\subsection{NSFR}
+
+El Net Stable Funding Ratio mide la estabilidad de la financiaci\'on a un horizonte de un a\~no:
+\begin{equation}
+  NSFR=\frac{Financiacion\ estable\ disponible}{Financiacion\ estable\ requerida}\geq 100\%.
+\end{equation}
+El numerador pondera fuentes de financiaci\'on seg\'un su estabilidad; el denominador pondera activos y exposiciones seg\'un su necesidad de financiaci\'on estable.
+
+\subsection{Ejemplo Python}
+
+La implementaci\'on base est\'a en \texttt{../code/structural\_liquidity\_risk.py}. Flujo de uso:
+
+\begin{lstlisting}
+import pandas as pd
+from structural_liquidity_risk import repricing_gap, nii_sensitivity, lcr_ratio, nsfr_ratio
+
+balance = pd.DataFrame({
+    "bucket": ["1M", "3M", "12M", "2Y", "5Y"],
+    "assets": [120, 150, 300, 250, 180],
+    "liabilities": [160, 130, 220, 260, 170],
+    "tau": [1/12, 0.25, 1.0, 2.0, 5.0],
+    "shock": [0.01, 0.01, 0.01, 0.01, 0.01]
+})
+
+gap_table = repricing_gap(balance)
+delta_nii = nii_sensitivity(gap_table, shock_col="shock")
+lcr = lcr_ratio(hqla=150, cash_outflows=220, cash_inflows=80)
+nsfr = nsfr_ratio(available_stable_funding=900, required_stable_funding=820)
+
+print(gap_table)
+print(delta_nii, lcr, nsfr)
+\end{lstlisting}

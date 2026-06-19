@@ -1,0 +1,78 @@
+\section{Ejercicios propuestos}
+
+\subsection{Cartera de opciones y P\&L Taylor}
+
+Considere una cartera formada por:
+\begin{itemize}
+  \item 100 calls europeas ATM, $S=100$, $K=100$, $T=30/365$, $r=2\%$, $\sigma=20\%$;
+  \item -50 puts europeas, $S=100$, $K=95$, $T=60/365$, $r=2\%$, $\sigma=22\%$.
+\end{itemize}
+Se pide:
+\begin{enumerate}
+  \item Valorar cada opci\'on y la cartera total.
+  \item Calcular delta, gamma, vega, theta y rho agregadas.
+  \item Estimar el P\&L si $S$ sube un 2\%, la volatilidad sube 1 punto y pasa un d\'ia.
+  \item Comparar la aproximaci\'on Taylor con revaluaci\'on completa.
+\end{enumerate}
+
+\subsection{VaR hist\'orico frente a VaR param\'etrico}
+
+Con una serie de precios diaria de tres factores de riesgo:
+\begin{enumerate}
+  \item Calcule retornos logar\'itmicos.
+  \item Construya el P\&L de una cartera con pesos $w=(50\%,30\%,20\%)$ y valor $V_0=1,000,000$.
+  \item Calcule VaR hist\'orico al 99\%.
+  \item Calcule VaR param\'etrico al 99\% con matriz de covarianzas.
+  \item Compare ambos resultados y explique las diferencias.
+\end{enumerate}
+
+\subsection{VaR hist\'orico ponderado}
+
+Usando la misma cartera:
+\begin{enumerate}
+  \item Calcule VaR hist\'orico ponderado con $\lambda=0.97$.
+  \item Compare $\VaR^{hist}$, $\VaR^{pond}$ y $\max(\VaR^{hist},\VaR^{pond})$.
+  \item Analice cu\'al reacciona m\'as r\'apido ante un aumento reciente de volatilidad.
+\end{enumerate}
+
+\subsection{VaR Monte Carlo con correlaciones}
+
+A partir de $\mu$ y $\Sigma$ estimados:
+\begin{enumerate}
+  \item Genere 100,000 escenarios correlacionados mediante Cholesky.
+  \item Obtenga el vector de P\&L simulado.
+  \item Calcule VaR y ES al 99\%.
+  \item Repita el ejercicio usando una distribuci\'on t de Student y compare colas.
+\end{enumerate}
+
+\subsection{Backtesting}
+
+Con una serie de P\&L realizados y una serie de VaR diarios:
+\begin{enumerate}
+  \item Identifique excepciones.
+  \item Calcule el n\'umero de excepciones en 250 d\'ias.
+  \item Clasifique el resultado en zona verde, amarilla o roja.
+  \item Analice si el modelo subestima el riesgo en periodos de crisis.
+\end{enumerate}
+
+\subsection{Sensibilidad de margen y valor en ALM}
+
+A partir de una tabla de buckets con activos y pasivos sensibles:
+\begin{enumerate}
+  \item Calcule gaps por bucket y gap acumulado.
+  \item Aplique un shock paralelo de +100 pb.
+  \item Calcule $\Delta NII$ aproximado.
+  \item Construya flujos de activos y pasivos y calcule $\Delta EVE$ bajo el mismo shock.
+\end{enumerate}
+
+\subsection{LCR y NSFR}
+
+Con los siguientes datos:
+\begin{itemize}
+  \item HQLA = 150;
+  \item salidas de caja a 30 d\'ias = 220;
+  \item entradas de caja esperadas = 80;
+  \item financiaci\'on estable disponible = 900;
+  \item financiaci\'on estable requerida = 820.
+\end{itemize}
+Se pide calcular LCR y NSFR, interpretar si cumplen el umbral de 100\% y analizar qu\'e acciones podr\'ian mejorar cada ratio.

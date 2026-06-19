@@ -1,0 +1,1175 @@
+\documentclass[11pt,a4paper,openany]{book}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsfonts,mathtools}
+\usepackage{amsthm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage{tocloft}
+
+\geometry{margin=2.5cm}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!50!black,
+    urlcolor=blue!50!black,
+    citecolor=blue!50!black,
+    pdftitle={Modulo teorico de Metodos Numericos Aplicados I},
+    pdfauthor={IngMat-Library}
+}
+
+\definecolor{ingmatblue}{RGB}{0,137,168}
+\definecolor{ingmatgreen}{RGB}{111,164,43}
+\definecolor{ingmatgray}{RGB}{245,247,248}
+\definecolor{codegray}{RGB}{248,248,248}
+
+\pagestyle{fancy}
+\setlength{\headheight}{16pt}
+\fancyhf{}
+\fancyhead[LE,RO]{\thepage}
+\fancyhead[RE]{\leftmark}
+\fancyhead[LO]{\rightmark}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{ingmatblue}}
+  {\filleft\Large\chaptername\ \thechapter}
+  {1ex}
+  {\titlerule\vspace{1ex}\filright\Huge}
+  [\vspace{1ex}\titlerule]
+
+\setlist[itemize]{topsep=2pt,itemsep=2pt,parsep=1pt}
+\setlist[enumerate]{topsep=2pt,itemsep=2pt,parsep=1pt}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+
+\newtheorem{definicion}{Definición}[chapter]
+\newtheorem{teorema}{Teorema}[chapter]
+\newtheorem{proposicion}{Proposición}[chapter]
+\newtheorem{observacion}{Observación}[chapter]
+
+\newtcolorbox{objetivos}{colback=ingmatgray,colframe=ingmatblue,title=Objetivos del tema,fonttitle=\bfseries}
+\newtcolorbox{idea}{colback=blue!3!white,colframe=ingmatblue,title=Idea clave,fonttitle=\bfseries}
+\newtcolorbox{puente}{colback=green!4!white,colframe=ingmatgreen,title=Puente a la librería,fonttitle=\bfseries}
+\newtcolorbox{advertencia}{colback=red!3!white,colframe=red!60!black,title=Precaución,fonttitle=\bfseries}
+\newtcolorbox{algoritmo}{colback=yellow!4!white,colframe=orange!70!black,title=Esquema algorítmico,fonttitle=\bfseries}
+
+\lstdefinestyle{pseudo}{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codegray},
+  frame=single,
+  framerule=0.3pt,
+  rulecolor=\color{gray!60},
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  breaklines=true,
+  xleftmargin=1em,
+  xrightmargin=1em
+}
+\lstset{style=pseudo}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\order}[1]{\mathcal{O}\!\left(#1\right)}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bfx}{\mathbf{x}}
+\newcommand{\bfy}{\mathbf{y}}
+\newcommand{\bfF}{\mathbf{F}}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\Huge\bfseries\color{ingmatblue} Métodos Numéricos Aplicados I\\[0.4cm]}
+{\LARGE Módulo teórico en \LaTeX}\par
+\vspace{1cm}
+{\large Iteración 1 de 4: documentación teórica}\par
+\vfill
+\begin{tcolorbox}[colback=ingmatgray,colframe=ingmatblue,width=0.85\textwidth]
+\textbf{Propósito.} Este documento consolida el temario teórico del primer bloque de métodos numéricos en una estructura preparada para la librería \texttt{IngMat-Library}. La siguiente iteración incorporará los scripts de MATLAB y su traslado a Python.
+\end{tcolorbox}
+\vfill
+{\large Versión 1.0}\par
+{\large \today}\par
+\end{titlepage}
+
+\frontmatter
+\tableofcontents
+\chapter*{Plan de trabajo por iteraciones}
+\addcontentsline{toc}{chapter}{Plan de trabajo por iteraciones}
+
+El proyecto se organiza en cuatro entregas secuenciales:
+\begin{enumerate}
+  \item \textbf{Módulo teórico de Métodos Numéricos I}: documentación matemática, definiciones, teoremas, fórmulas y esquemas algorítmicos sin scripts de implementación.
+  \item \textbf{Módulo práctico de Métodos Numéricos I}: funciones MATLAB, ejemplos reproducibles, pruebas y traducción a Python.
+  \item \textbf{Módulo teórico de Métodos Numéricos II}: ampliación de contenidos avanzados.
+  \item \textbf{Módulo práctico de Métodos Numéricos II}: scripts, pruebas y empaquetado de la segunda parte.
+\end{enumerate}
+
+\begin{idea}
+La finalidad de esta primera entrega es dejar un texto base homogéneo, autocontenido y fácil de enlazar con una librería de código. Por eso, cada tema termina con un apartado llamado \emph{Puente a la librería}, donde se indican los algoritmos que conviene implementar después.
+\end{idea}
+
+\chapter*{Convenciones de notación}
+\addcontentsline{toc}{chapter}{Convenciones de notación}
+
+\begin{longtable}{p{0.25\textwidth}p{0.65\textwidth}}
+\toprule
+Símbolo & Significado \\
+\midrule
+$\R$, $\C$ & Conjuntos de números reales y complejos. \\
+$\norm{\cdot}$ & Norma vectorial o matricial; se especifica cuando sea necesario. \\
+$\order{h^p}$ & Término acotado por una constante multiplicada por $h^p$ cuando $h\to 0$. \\
+$y$, $\hat y$ & Valor exacto y aproximación numérica. \\
+$e_k$ & Error en la iteración o nodo $k$. \\
+$h$ & Tamaño de paso o distancia entre nodos consecutivos. \\
+$F'(x)$, $J_F(x)$ & Derivada escalar o matriz Jacobiana de una función vectorial. \\
+\bottomrule
+\end{longtable}
+
+\mainmatter
+
+% =========================================================
+\chapter{Introducción al entorno MATLAB y al cálculo matricial}
+
+\begin{objetivos}
+\begin{itemize}
+  \item Reconocer los elementos principales del entorno de trabajo: directorio actual, ventana de comandos, editor, \emph{workspace} e historial.
+  \item Diferenciar entre comandos interactivos, scripts, funciones y archivos de datos.
+  \item Manejar vectores, matrices, funciones anónimas y estructuras básicas de control.
+  \item Preparar el paso posterior a una librería de algoritmos numéricos reproducibles.
+\end{itemize}
+\end{objetivos}
+
+\section{Papel de MATLAB en métodos numéricos}
+
+MATLAB es un entorno de cálculo orientado a matrices. En un curso de métodos numéricos no solo se utiliza como calculadora avanzada, sino como lenguaje para expresar algoritmos, comparar aproximaciones, visualizar soluciones y validar resultados. La idea central es que muchos problemas numéricos se reducen a operar con vectores y matrices: resolver sistemas lineales, discretizar intervalos, aproximar derivadas, construir polinomios o integrar ecuaciones diferenciales.
+
+Desde una perspectiva de librería, conviene separar tres niveles:
+\begin{enumerate}
+  \item \textbf{Experimentación}: comandos interactivos en la consola.
+  \item \textbf{Reproducibilidad}: scripts que ejecutan una secuencia fija de instrucciones.
+  \item \textbf{Reutilización}: funciones con entradas y salidas claramente definidas.
+\end{enumerate}
+
+\section{Tipos de archivos y flujo de trabajo}
+
+Los archivos más frecuentes son:
+\begin{itemize}
+  \item \texttt{.m}: scripts o funciones.
+  \item \texttt{.mat}: variables guardadas en formato binario.
+  \item \texttt{.fig}: figuras de MATLAB.
+  \item \texttt{.mlx}: documentos vivos con texto, fórmulas, código y resultados.
+\end{itemize}
+
+Para algoritmos de librería se recomienda que el núcleo esté en funciones \texttt{.m}. Los scripts deben reservarse para ejemplos, pruebas y generación de figuras.
+
+\section{Vectores, matrices y operaciones elemento a elemento}
+
+Un vector fila se escribe como $[1,2,3]$ o $[1\ 2\ 3]$; un vector columna como $[1;2;3]$. La transposición se indica con el apóstrofo. En cálculo numérico es esencial distinguir entre operaciones algebraicas y operaciones elemento a elemento:
+\[
+A B,\quad A/B,\quad A^2
+\qquad\text{frente a}\qquad
+A.*B,\quad A./B,\quad A.^2.
+\]
+La primera familia obedece a las reglas del álgebra matricial; la segunda opera componente a componente.
+
+\begin{advertencia}
+En MATLAB, el operador \texttt{*} representa producto matricial. Para evaluar una función en un vector, por ejemplo $f(x)=x^2\sin(x)$ sobre muchos valores de $x$, debe escribirse \texttt{x.	extasciicircum 2.*sin(x)}.
+\end{advertencia}
+
+\section{Funciones anónimas y cálculo simbólico}
+
+Una función anónima permite definir objetos evaluables sin crear un archivo independiente:
+\[
+ f(t)=\sqrt{t}-\sin(t^2),\qquad \texttt{f=@(t) sqrt(t)-sin(t.\^{}2)}.
+\]
+Para trabajar con expresiones algebraicas exactas se utilizan variables simbólicas. En el contexto de métodos numéricos, el cálculo simbólico resulta útil para obtener derivadas, errores teóricos y expresiones de referencia, pero los algoritmos finales deben diseñarse para trabajar numéricamente.
+
+\section{Scripts, funciones y espacios de trabajo}
+
+Un \textbf{script} no tiene argumentos formales y modifica el \emph{workspace} global. Una \textbf{función} tiene entradas, salidas y un espacio de trabajo local. Para una librería, las funciones son preferibles porque reducen efectos secundarios.
+
+\begin{algoritmo}
+\begin{lstlisting}
+Entrada: datos del problema
+Proceso: validacion, calculo numerico, control de errores
+Salida: aproximacion, informacion de convergencia, diagnosticos
+\end{lstlisting}
+\end{algoritmo}
+
+\section{Estructuras de control}
+
+Los condicionales permiten ejecutar instrucciones según una condición lógica. Los bucles permiten repetir operaciones. En métodos numéricos aparecen de forma natural en:
+\begin{itemize}
+  \item procesos iterativos hasta que se cumpla una tolerancia;
+  \item recorridos por nodos de una malla;
+  \item construcción de matrices de diferencias divididas;
+  \item integración paso a paso de ecuaciones diferenciales.
+\end{itemize}
+
+\section{Visualización}
+
+Las funciones de representación gráfica permiten validar la calidad de una aproximación. Las más habituales son \texttt{plot}, \texttt{mesh}, \texttt{surf} y \texttt{plot3}. En el módulo práctico se recomienda que cada ejemplo genere figuras con títulos, etiquetas, leyendas y escala adecuada.
+
+\begin{puente}
+El primer tema no genera métodos numéricos en sí mismo, pero sí define las convenciones de implementación que se mantendrán en la librería: funciones con entradas y salidas explícitas, control de dimensiones, vectorización cuando sea posible, y scripts separados para pruebas.
+\end{puente}
+
+% =========================================================
+\chapter{Preliminares de cálculo numérico}
+
+\begin{objetivos}
+\begin{itemize}
+  \item Clasificar errores de redondeo, truncamiento e iteración.
+  \item Cuantificar errores absolutos y relativos.
+  \item Relacionar desarrollos de Taylor con fórmulas de diferencias finitas.
+  \item Comprender cómo el tamaño de paso influye en la precisión.
+\end{itemize}
+\end{objetivos}
+
+\section{Modelo matemático, solución analítica y solución numérica}
+
+Un problema aplicado suele seguir la cadena
+\[
+\text{fenómeno físico} \longrightarrow \text{modelo matemático}
+\longrightarrow \text{método numérico} \longrightarrow \text{interpretación}.
+\]
+La solución analítica, cuando existe, describe el problema de forma exacta. La solución numérica ofrece aproximaciones evaluables mediante algoritmos y aritmética finita.
+
+\section{Errores absolutos, relativos e iterativos}
+
+\begin{definicion}[Error absoluto]
+Sean $y$ el valor exacto y $\hat y$ una aproximación. El error absoluto es
+\[
+\eps=\abs{y-\hat y}.
+\]
+\end{definicion}
+
+\begin{definicion}[Error relativo porcentual]
+Si $y\ne 0$, el error relativo porcentual es
+\[
+\eps_r[\%]=100\frac{\abs{y-\hat y}}{\abs{y}}.
+\]
+\end{definicion}
+
+Cuando la solución exacta no se conoce, como ocurre con frecuencia en procesos iterativos, se estima el avance mediante diferencias sucesivas:
+\[
+\eps_k=\abs{\hat y_{k+1}-\hat y_k},
+\qquad
+\eps_{k,r}[\%]=100\frac{\eps_k}{\abs{\hat y_{k+1}}}.
+\]
+
+\section{Error de redondeo}
+
+El error de redondeo aparece porque los ordenadores representan los números con una cantidad finita de bits. En aritmética de coma flotante, cada operación puede introducir una pequeña perturbación. La acumulación de muchas operaciones, especialmente restas de cantidades casi iguales, puede amplificar el error.
+
+\begin{advertencia}
+Mostrar más decimales por pantalla no implica que se haya calculado con más precisión. El formato de salida y la precisión interna son conceptos distintos.
+\end{advertencia}
+
+\section{Error de truncamiento}
+
+El error de truncamiento surge al sustituir un proceso exacto por una aproximación finita: truncar una serie, reemplazar una derivada por una diferencia finita, o resolver una integral con una regla de cuadratura.
+
+\begin{teorema}[Taylor con residuo]
+Sea $f$ con derivadas continuas hasta orden $n+1$ en un intervalo que contiene $a$ y $x$. Entonces
+\[
+ f(x)=\sum_{j=0}^{n}\frac{f^{(j)}(a)}{j!}(x-a)^j
+ +\frac{f^{(n+1)}(\xi)}{(n+1)!}(x-a)^{n+1},
+\]
+para algún $\xi$ entre $a$ y $x$.
+\end{teorema}
+
+El residuo indica el orden del error. Por ejemplo, si el primer término no incluido es proporcional a $h^2$, el error local es $\order{h^2}$.
+
+\section{Diferencias finitas básicas}
+
+Sea una malla equiespaciada $x_i=a+ih$ con paso $h$. A partir del desarrollo de Taylor se obtienen las aproximaciones:
+\begin{align*}
+ f'(x_i)&=\frac{f(x_{i+1})-f(x_i)}{h}+\order{h} &&\text{progresiva},\\
+ f'(x_i)&=\frac{f(x_i)-f(x_{i-1})}{h}+\order{h} &&\text{regresiva},\\
+ f'(x_i)&=\frac{f(x_{i+1})-f(x_{i-1})}{2h}+\order{h^2} &&\text{central}.
+\end{align*}
+Para la segunda derivada:
+\[
+ f''(x_i)=\frac{f(x_{i+1})-2f(x_i)+f(x_{i-1})}{h^2}+\order{h^2}.
+\]
+
+\begin{puente}
+En la parte práctica, este tema se traducirá en utilidades para medir errores, estimar órdenes numéricos y generar mallas uniformes. También servirá como base para diferenciación, integración y resolución de ecuaciones diferenciales.
+\end{puente}
+
+% =========================================================
+\chapter{Interpolación}
+
+\begin{objetivos}
+\begin{itemize}
+  \item Construir polinomios interpoladores de Newton, Lagrange y Hermite.
+  \item Interpretar el error de interpolación.
+  \item Comprender la motivación de los splines como interpolación a trozos.
+  \item Preparar las funciones de interpolación de la librería.
+\end{itemize}
+\end{objetivos}
+
+\section{Problema de interpolación}
+
+Dados $n+1$ puntos
+\[
+(x_0,f(x_0)),(x_1,f(x_1)),\ldots,(x_n,f(x_n)),
+\]
+con nodos distintos, se busca un polinomio $p_n$ de grado menor o igual que $n$ tal que
+\[
+ p_n(x_i)=f(x_i),\qquad i=0,1,\ldots,n.
+\]
+
+\begin{teorema}[Existencia y unicidad]
+Si $x_0,\ldots,x_n$ son distintos, existe un único polinomio de grado menor o igual que $n$ que interpola los datos.
+\end{teorema}
+
+\section{Interpolación de Newton}
+
+El polinomio de Newton se escribe en forma incremental:
+\[
+ p_n(x)=b_0+b_1(x-x_0)+b_2(x-x_0)(x-x_1)+\cdots+b_n\prod_{j=0}^{n-1}(x-x_j).
+\]
+Los coeficientes son diferencias divididas:
+\[
+ b_0=f(x_0),\qquad b_i=f[x_i,x_{i-1},\ldots,x_0].
+\]
+La diferencia dividida de orden $m$ se define recursivamente por
+\[
+ f[x_i,\ldots,x_{i-m}]
+ =\frac{f[x_i,\ldots,x_{i-m+1}]-f[x_{i-1},\ldots,x_{i-m}]}{x_i-x_{i-m}}.
+\]
+
+\begin{idea}
+La forma de Newton permite añadir un nuevo nodo sin reconstruir todo el polinomio desde cero: basta con calcular una nueva diferencia dividida y añadir un término.
+\end{idea}
+
+\section{Error de interpolación}
+
+Si $f\in C^{n+1}[a,b]$ y los nodos están en $[a,b]$, entonces para cada $x\in[a,b]$ existe $\xi(x)$ tal que
+\[
+ f(x)-p_n(x)=\frac{f^{(n+1)}(\xi(x))}{(n+1)!}\prod_{i=0}^{n}(x-x_i).
+\]
+Este resultado separa dos fuentes de error: la regularidad de la función y la geometría de los nodos.
+
+\section{Interpolación de Lagrange}
+
+La forma de Lagrange escribe el polinomio como combinación de funciones base:
+\[
+ p_n(x)=\sum_{i=0}^{n}f(x_i)L_{n,i}(x),
+\]
+con
+\[
+ L_{n,i}(x)=\prod_{\substack{j=0\\j\ne i}}^{n}\frac{x-x_j}{x_i-x_j}.
+\]
+Estas funciones satisfacen $L_{n,i}(x_j)=\delta_{ij}$.
+
+La forma de Lagrange es conceptualmente clara y útil para deducciones teóricas, aunque computacionalmente no siempre es la más eficiente si se evalúa de forma directa.
+
+\section{Interpolación de Hermite}
+
+La interpolación de Hermite añade información sobre derivadas. Si se conocen $f(x_i)$ y $f'(x_i)$, el polinomio de Hermite de grado menor o igual que $2n+1$ puede expresarse como
+\[
+ H_{2n+1}(x)=\sum_{i=0}^{n} f(x_i)H_{n,i}(x)+f'(x_i)\widehat H_{n,i}(x),
+\]
+con
+\[
+ H_{n,i}(x)=\left[1-2(x-x_i)L'_{n,i}(x_i)\right]L_{n,i}^2(x),
+\qquad
+\widehat H_{n,i}(x)=(x-x_i)L_{n,i}^2(x).
+\]
+
+\section{Splines cúbicos}
+
+La interpolación polinómica global puede oscilar si el número de nodos es grande. Los \emph{splines} aproximan a trozos: en cada subintervalo se usa un polinomio de bajo grado, y se imponen condiciones de continuidad entre piezas.
+
+Un spline cúbico $S$ asociado a nodos $a=x_0<\cdots<x_n=b$ cumple:
+\begin{itemize}
+  \item $S_i(x)$ es cúbico en cada $[x_i,x_{i+1}]$;
+  \item $S(x_i)=f(x_i)$;
+  \item $S$, $S'$ y $S''$ son continuas en los nodos interiores;
+  \item se añaden dos condiciones de frontera, por ejemplo naturales: $S''(a)=S''(b)=0$.
+\end{itemize}
+
+\begin{puente}
+Funciones previstas para el módulo práctico: \texttt{polinomioNewton}, \texttt{polinomioLagrange}, \texttt{polinomioHermite}, \texttt{splineCubicoNatural} y evaluadores asociados. En Python se trasladarán a NumPy/SymPy según se requiera evaluación numérica o simbólica.
+\end{puente}
+
+% =========================================================
+\chapter{Diferenciación numérica}
+
+\begin{objetivos}
+\begin{itemize}
+  \item Aproximar derivadas cuando solo se conocen valores discretos de una función.
+  \item Derivar fórmulas progresivas, regresivas y centrales de distintos órdenes.
+  \item Utilizar extrapolación de Richardson para aumentar la precisión.
+  \item Distinguir entre error de truncamiento y error de redondeo al elegir $h$.
+\end{itemize}
+\end{objetivos}
+
+\section{Motivación}
+
+La diferenciación numérica estima derivadas a partir de valores de una función. Puede aplicarse cuando se dispone de una tabla de datos o cuando la función es conocida pero sus derivadas son costosas o incómodas.
+
+\section{Fórmulas para la primera derivada}
+
+\begin{longtable}{@{}p{0.24\textwidth}p{0.58\textwidth}p{0.12\textwidth}@{}}
+\toprule
+Tipo & Fórmula & Error \\
+\midrule
+Progresiva básica & $\displaystyle f'(x_i)\approx \frac{f(x_{i+1})-f(x_i)}{h}$ & $\order{h}$ \\
+Regresiva básica & $\displaystyle f'(x_i)\approx \frac{f(x_i)-f(x_{i-1})}{h}$ & $\order{h}$ \\
+Central básica & $\displaystyle f'(x_i)\approx \frac{f(x_{i+1})-f(x_{i-1})}{2h}$ & $\order{h^2}$ \\
+Progresiva de orden 2 & $\displaystyle f'(x_i)\approx \frac{-f(x_{i+2})+4f(x_{i+1})-3f(x_i)}{2h}$ & $\order{h^2}$ \\
+Regresiva de orden 2 & $\displaystyle f'(x_i)\approx \frac{3f(x_i)-4f(x_{i-1})+f(x_{i-2})}{2h}$ & $\order{h^2}$ \\
+Central de orden 4 & $\displaystyle f'(x_i)\approx \frac{-f(x_{i+2})+8f(x_{i+1})-8f(x_{i-1})+f(x_{i-2})}{12h}$ & $\order{h^4}$ \\
+\bottomrule
+\end{longtable}
+
+\section{Fórmulas para derivadas de orden superior}
+
+Para la segunda derivada:
+\begin{align*}
+ f''(x_i)&\approx \frac{f(x_{i+2})-2f(x_{i+1})+f(x_i)}{h^2} && \text{progresiva, }\order{h},\\
+ f''(x_i)&\approx \frac{f(x_i)-2f(x_{i-1})+f(x_{i-2})}{h^2} && \text{regresiva, }\order{h},\\
+ f''(x_i)&\approx \frac{f(x_{i+1})-2f(x_i)+f(x_{i-1})}{h^2} && \text{central, }\order{h^2},\\
+ f''(x_i)&\approx \frac{-f(x_{i+2})+16f(x_{i+1})-30f(x_i)+16f(x_{i-1})-f(x_{i-2})}{12h^2} && \text{central, }\order{h^4}.
+\end{align*}
+
+\section{Extrapolación de Richardson}
+
+Supongamos que una aproximación $N_1(h)$ satisface
+\[
+ M=N_1(h)+k_1h+k_2h^2+k_3h^3+\cdots.
+\]
+Evaluando con paso $h/2$ y combinando linealmente, se elimina el término dominante:
+\[
+ N_2(h)=2N_1\left(\frac{h}{2}\right)-N_1(h),
+\qquad
+M=N_2(h)+\order{h^2}.
+\]
+Si el error solo contiene potencias pares,
+\[
+ M=N_1(h)+k_2h^2+k_4h^4+\cdots,
+\]
+entonces
+\[
+ N_2(h)=\frac{4N_1(h/2)-N_1(h)}{3},
+\qquad
+M=N_2(h)+\order{h^4}.
+\]
+
+\section{Elección del paso}
+
+Reducir $h$ no siempre mejora la aproximación. El error de truncamiento disminuye con $h$, pero el error de redondeo suele aumentar cuando se restan valores muy próximos. En la práctica existe un rango óptimo de pasos.
+
+\begin{puente}
+Funciones previstas: generadores de coeficientes de diferencias finitas, \texttt{derivadaPrimera}, \texttt{derivadaSegunda}, \texttt{richardson} y rutinas de comparación de orden observado.
+\end{puente}
+
+% =========================================================
+\chapter{Integración numérica}
+
+\begin{objetivos}
+\begin{itemize}
+  \item Aproximar integrales definidas mediante reglas de cuadratura.
+  \item Distinguir fórmulas cerradas y abiertas de Newton-Cotes.
+  \item Implementar reglas compuestas de trapecios, Simpson y punto medio.
+  \item Comprender la cuadratura de Gauss y sus familias principales.
+\end{itemize}
+\end{objetivos}
+
+\section{Cuadratura numérica}
+
+La cuadratura aproxima una integral mediante una combinación ponderada de valores del integrando:
+\[
+ I=\int_a^b f(x)\dd x\approx \sum_{i=0}^{n} a_i f(x_i).
+\]
+Si los nodos son equiespaciados se obtienen fórmulas de Newton-Cotes; si los nodos se eligen para maximizar el grado de exactitud se llega a la cuadratura de Gauss.
+
+\section{Fórmulas cerradas de Newton-Cotes}
+
+Las fórmulas cerradas incluyen los extremos del intervalo. Las reglas básicas son:
+\begin{longtable}{p{0.25\textwidth}p{0.55\textwidth}p{0.12\textwidth}}
+\toprule
+Método & Aproximación en $[a,b]$ & Error local \\
+\midrule
+Trapecios & $\displaystyle \frac{h}{2}\bigl(f(a)+f(b)\bigr)$, $h=b-a$ & $\order{h^3}$ \\
+Simpson & $\displaystyle \frac{h}{3}\left(f(a)+4f\left(\frac{a+b}{2}\right)+f(b)\right)$, $h=\frac{b-a}{2}$ & $\order{h^5}$ \\
+Simpson 3/8 & $\displaystyle \frac{3h}{8}\left(f(a)+3f(a+h)+3f(a+2h)+f(b)\right)$ & $\order{h^5}$ \\
+\bottomrule
+\end{longtable}
+
+\section{Reglas compuestas}
+
+Para mejorar la aproximación se divide $[a,b]$ en $n$ subintervalos de longitud $h=(b-a)/n$.
+
+\subsection{Trapecios compuesta}
+\[
+ \int_a^b f(x)\dd x\approx \frac{h}{2}\left[f(x_0)+2\sum_{i=1}^{n-1}f(x_i)+f(x_n)\right].
+\]
+El error global es $\order{h^2}$ si $f\in C^2[a,b]$.
+
+\subsection{Simpson compuesta}
+Para $n$ par:
+\[
+ \int_a^b f(x)\dd x\approx \frac{h}{3}\left[f(x_0)+4\sum_{j=1}^{n/2}f(x_{2j-1})+2\sum_{j=1}^{n/2-1}f(x_{2j})+f(x_n)\right].
+\]
+El error global es $\order{h^4}$ si $f\in C^4[a,b]$.
+
+\section{Fórmulas abiertas: punto medio}
+
+Las fórmulas abiertas no usan los extremos. La regla del punto medio es
+\[
+ \int_a^b f(x)\dd x\approx (b-a)f\left(\frac{a+b}{2}\right).
+\]
+En forma compuesta, si se toman subintervalos adecuados,
+\[
+ \int_a^b f(x)\dd x\approx 2h\sum_{j=0}^{n/2} f(x_{2j}).
+\]
+
+\section{Cuadratura de Gauss}
+
+La idea es elegir nodos $x_i$ y pesos $c_i$ para que
+\[
+ \int_a^b w(x)f(x)\dd x\approx \sum_{i=1}^{n}c_i f(x_i)
+\]
+sea exacta para polinomios del mayor grado posible. Los nodos son raíces de polinomios ortogonales asociados al peso $w$.
+
+\begin{longtable}{p{0.28\textwidth}p{0.25\textwidth}p{0.25\textwidth}}
+\toprule
+Familia & Intervalo & Peso \\
+\midrule
+Gauss-Legendre & $[-1,1]$ & $1$ \\
+Gauss-Chebyshev & $[-1,1]$ & $(1-x^2)^{-1/2}$ \\
+Gauss-Laguerre & $[0,\infty)$ & $e^{-x}$ \\
+Gauss-Hermite & $(-\infty,\infty)$ & $e^{-x^2}$ \\
+\bottomrule
+\end{longtable}
+
+Para aplicar Gauss-Legendre en un intervalo genérico $[a,b]$ se usa el cambio
+\[
+ x=\frac{b-a}{2}y+\frac{a+b}{2},\qquad \dd x=\frac{b-a}{2}\dd y.
+\]
+Así,
+\[
+ \int_a^b f(x)\dd x\approx \frac{b-a}{2}\sum_{i=1}^{n}c_i f\left(\frac{b-a}{2}x_i+\frac{a+b}{2}\right).
+\]
+
+\begin{puente}
+Funciones previstas: \texttt{trapecios}, \texttt{simpson}, \texttt{puntoMedio}, \texttt{gaussLegendre}, \texttt{gaussChebyshev}, \texttt{gaussLaguerre}, \texttt{gaussHermite}. En Python se apoyarán en NumPy y, para nodos/pesos, en SciPy o rutinas propias.
+\end{puente}
+
+% =========================================================
+\chapter{Problemas de valor inicial I: métodos de un paso}
+
+\begin{objetivos}
+\begin{itemize}
+  \item Formular problemas de valor inicial para ecuaciones diferenciales ordinarias.
+  \item Deducir métodos de Euler, Euler implícito, Heun y Runge-Kutta.
+  \item Comprender consistencia, estabilidad y convergencia.
+  \item Extender los métodos a sistemas de ecuaciones diferenciales.
+\end{itemize}
+\end{objetivos}
+
+\section{Problema de valor inicial}
+
+Un PVI de primer orden tiene la forma
+\[
+ y'(t)=f(t,y(t)),\qquad t\in[a,b],\qquad y(a)=y_a.
+\]
+La solución numérica se calcula en nodos $t_k=a+kh$, $k=0,1,\ldots,N$, con $h=(b-a)/N$.
+
+\section{Diseño de métodos}
+
+Los métodos de un paso calculan $y_{k+1}$ usando información del punto $k$. Pueden deducirse mediante:
+\begin{itemize}
+  \item diferenciación numérica;
+  \item integración de la EDO y posterior cuadratura;
+  \item desarrollo de Taylor de la solución.
+\end{itemize}
+
+\section{Euler explícito}
+
+\[
+ y_{k+1}=y_k+h f(t_k,y_k).
+\]
+Es un método de orden global 1. Es simple y barato, pero puede ser inestable en problemas rígidos o con pasos grandes.
+
+\begin{algoritmo}
+\begin{lstlisting}
+Entrada: f, a, b, y0, N
+h = (b-a)/N
+para k = 0,...,N-1:
+    y[k+1] = y[k] + h*f(t[k], y[k])
+Salida: t, y
+\end{lstlisting}
+\end{algoritmo}
+
+\section{Euler implícito}
+
+\[
+ y_{k+1}=y_k+h f(t_{k+1},y_{k+1}).
+\]
+Hay que resolver una ecuación, generalmente no lineal, para cada paso:
+\[
+ g(z)=z-y_k-hf(t_{k+1},z)=0.
+\]
+Su orden global también es 1, pero suele tener mejores propiedades de estabilidad.
+
+\section{Heun}
+
+Heun es un método predictor-corrector de un paso:
+\[
+ \bar y_{k+1}=y_k+h f(t_k,y_k),
+\]
+\[
+ y_{k+1}=y_k+\frac{h}{2}\left[f(t_k,y_k)+f(t_{k+1},\bar y_{k+1})\right].
+\]
+Tiene orden global 2.
+
+\section{Runge-Kutta de orden 4}
+
+El método clásico RK4 utiliza cuatro pendientes:
+\begin{align*}
+ k_1&=f(t_k,y_k),\\
+ k_2&=f\left(t_k+\frac{h}{2},y_k+\frac{h}{2}k_1\right),\\
+ k_3&=f\left(t_k+\frac{h}{2},y_k+\frac{h}{2}k_2\right),\\
+ k_4&=f(t_k+h,y_k+hk_3),
+\end{align*}
+\[
+ y_{k+1}=y_k+\frac{h}{6}(k_1+2k_2+2k_3+k_4).
+\]
+El error global es $\order{h^4}$.
+
+\section{Estimación numérica del orden}
+
+Si se conoce la solución exacta,
+\[
+ E_N=\max_{0\le k\le N}\abs{y(t_k)-y_k^{(N)}}.
+\]
+El orden observado se estima mediante
+\[
+ p\approx \log_2\left(\frac{E_{N/2}}{E_N}\right).
+\]
+Si no se conoce la solución exacta, se comparan discretizaciones con $N$ y $2N$ subintervalos.
+
+\section{Sistemas y ecuaciones de orden superior}
+
+Un sistema de primer orden se escribe como
+\[
+ \bfy'(t)=\bfF(t,\bfy(t)),\qquad \bfy(a)=\bfy_a.
+\]
+Los métodos anteriores se aplican vectorialmente. Una ecuación de orden superior se transforma en sistema introduciendo variables auxiliares:
+\[
+ y_1=y,
+\quad y_2=y',
+\quad \ldots,
+\quad y_m=y^{(m-1)}.
+\]
+
+\begin{puente}
+Funciones previstas: \texttt{euler}, \texttt{eulerImplicito}, \texttt{heun}, \texttt{rk4}, versiones vectoriales y utilidades para estimar orden observado. La traducción a Python debe aceptar funciones escalares y vectoriales con firmas homogéneas.
+\end{puente}
+
+% =========================================================
+\chapter{Problemas de valor inicial II: métodos multipaso}
+
+\begin{objetivos}
+\begin{itemize}
+  \item Diferenciar métodos de un paso y multipaso.
+  \item Estudiar Adams-Bashforth y Adams-Moulton.
+  \item Formular esquemas predictor-corrector.
+  \item Identificar problemas rígidos y la motivación de métodos implícitos.
+\end{itemize}
+\end{objetivos}
+
+\section{Métodos multipaso}
+
+Los métodos multipaso utilizan varios valores previos para obtener el siguiente:
+\[
+ y_{k+1}=\Phi(t_k,y_k,t_{k-1},y_{k-1},\ldots).
+\]
+Al necesitar puntos anteriores, requieren un método de arranque para calcular los primeros valores, por ejemplo RK4.
+
+\section{Adams-Bashforth}
+
+Son métodos explícitos basados en interpolar $f(t,y(t))$ con valores anteriores.
+
+\subsection{AB2}
+\[
+ y_{k+1}=y_k+\frac{h}{2}\left(3f(t_k,y_k)-f(t_{k-1},y_{k-1})\right),
+\]
+con error global $\order{h^2}$.
+
+\subsection{AB3}
+\[
+ y_{k+1}=y_k+\frac{h}{12}\left(23f_k-16f_{k-1}+5f_{k-2}\right),
+\]
+con error global $\order{h^3}$.
+
+\subsection{AB4}
+\[
+ y_{k+1}=y_k+\frac{h}{24}\left(55f_k-59f_{k-1}+37f_{k-2}-9f_{k-3}\right),
+\]
+con error global $\order{h^4}$.
+
+\section{Adams-Moulton}
+
+Son métodos implícitos que incluyen $f(t_{k+1},y_{k+1})$.
+
+\subsection{AM2}
+\[
+ y_{k+1}=y_k+\frac{h}{2}(f_{k+1}+f_k).
+\]
+
+\subsection{AM3}
+\[
+ y_{k+1}=y_k+\frac{h}{12}(-f_{k-1}+8f_k+5f_{k+1}).
+\]
+
+\subsection{AM4}
+\[
+ y_{k+1}=y_k+\frac{h}{24}(f_{k-2}-5f_{k-1}+19f_k+9f_{k+1}).
+\]
+
+En métodos implícitos se resuelve una ecuación no lineal por paso. Newton es una opción habitual.
+
+\section{Predictor-corrector}
+
+Se calcula primero una predicción explícita y luego se corrige con una fórmula implícita evaluada en la predicción.
+
+\subsection{ABM2}
+\[
+ y_{k+1}^{(p)}=y_k+\frac{h}{2}(3f_k-f_{k-1}),
+\]
+\[
+ y_{k+1}=y_k+\frac{h}{2}\left(f(t_{k+1},y_{k+1}^{(p)})+f_k\right).
+\]
+
+\subsection{ABM4}
+\[
+ y_{k+1}^{(p)}=y_k+\frac{h}{24}(55f_k-59f_{k-1}+37f_{k-2}-9f_{k-3}),
+\]
+\[
+ y_{k+1}=y_k+\frac{h}{24}(f_{k-2}-5f_{k-1}+19f_k+9f(t_{k+1},y_{k+1}^{(p)})).
+\]
+
+\section{Problemas rígidos}
+
+Un problema rígido presenta escalas temporales muy distintas. Algunos componentes cambian muy rápido y otros lentamente. Los métodos explícitos pueden requerir pasos extremadamente pequeños para ser estables, aunque la solución visible sea suave. En estos casos se prefieren métodos implícitos o de paso adaptativo.
+
+\begin{advertencia}
+Un método de alto orden no siempre es mejor. En problemas rígidos, la estabilidad puede ser más importante que el orden formal.
+\end{advertencia}
+
+\begin{puente}
+Funciones previstas: \texttt{adamsBashforth2}, \texttt{adamsBashforth4}, \texttt{adamsMoulton4}, \texttt{abm2}, \texttt{abm4} y un módulo de problemas rígidos para comparar estabilidad de métodos explícitos e implícitos.
+\end{puente}
+
+% =========================================================
+\chapter{Sistemas de ecuaciones lineales}
+
+\begin{objetivos}
+\begin{itemize}
+  \item Formular métodos iterativos estacionarios para $Ax=b$.
+  \item Comprender error, residuo y número de condición.
+  \item Estudiar Jacobi, Gauss-Seidel y SOR.
+  \item Analizar criterios de convergencia mediante radio espectral y dominancia diagonal.
+\end{itemize}
+\end{objetivos}
+
+\section{Métodos directos e iterativos}
+
+Dado
+\[
+ A\bfx=b,
+\]
+los métodos directos buscan la solución en un número finito de operaciones. Los iterativos generan una sucesión $\bfx^{(k)}$ que converge a la solución.
+
+Los métodos iterativos son especialmente útiles cuando $A$ es grande y dispersa.
+
+\section{Error, residuo y condición}
+
+El error y el residuo son
+\[
+ e^{(k)}=\bfx^*-\bfx^{(k)},
+\qquad
+ r^{(k)}=b-A\bfx^{(k)}.
+\]
+Como $r^{(k)}=Ae^{(k)}$, se tiene
+\[
+ e^{(k)}=A^{-1}r^{(k)}.
+\]
+El número de condición en una norma matricial es
+\[
+ K(A)=\norm{A}\norm{A^{-1}}.
+\]
+Si $K(A)$ es grande, un residuo pequeño no garantiza necesariamente un error pequeño.
+
+\section{Splitting matricial}
+
+Se descompone
+\[
+ A=M-N,
+\]
+con $M$ invertible. Entonces
+\[
+ M\bfx=N\bfx+b,
+\]
+lo que conduce al esquema estacionario
+\[
+ \bfx^{(k+1)}=M^{-1}N\bfx^{(k)}+M^{-1}b=H\bfx^{(k)}+q.
+\]
+
+\begin{teorema}[Criterio del radio espectral]
+El método estacionario $\bfx^{(k+1)}=H\bfx^{(k)}+q$ converge para cualquier $\bfx^{(0)}$ si y solo si
+\[
+ \rho(H)<1,
+\]
+siendo $\rho(H)$ el máximo de los módulos de los valores propios de $H$.
+\end{teorema}
+
+\section{Jacobi}
+
+Escribimos $A=L+D+U$, con $D$ diagonal, $L$ triangular inferior estricta y $U$ triangular superior estricta. Jacobi toma $M=D$:
+\[
+ \bfx^{(k+1)}=-D^{-1}(L+U)\bfx^{(k)}+D^{-1}b.
+\]
+Componente a componente:
+\[
+ x_i^{(k+1)}=\frac{1}{a_{ii}}\left(b_i-\sum_{j\ne i}a_{ij}x_j^{(k)}\right).
+\]
+
+\section{Gauss-Seidel}
+
+Gauss-Seidel usa inmediatamente los valores actualizados:
+\[
+ \bfx^{(k+1)}=-(D+L)^{-1}U\bfx^{(k)}+(D+L)^{-1}b.
+\]
+Componente a componente:
+\[
+ x_i^{(k+1)}=\frac{1}{a_{ii}}\left(b_i-\sum_{j<i}a_{ij}x_j^{(k+1)}-\sum_{j>i}a_{ij}x_j^{(k)}\right).
+\]
+
+\section{Dominancia diagonal y convergencia}
+
+\begin{definicion}[Dominancia diagonal estricta]
+Una matriz $A=(a_{ij})$ es estrictamente diagonal dominante si
+\[
+ \abs{a_{ii}}>\sum_{j\ne i}\abs{a_{ij}},\qquad i=1,\ldots,n.
+\]
+\end{definicion}
+
+Si $A$ es estrictamente diagonal dominante, Jacobi y Gauss-Seidel convergen.
+
+\section{Relajación}
+
+El método SOR introduce un parámetro $\omega$:
+\[
+ (D+\omega L)\bfx^{(k+1)}=((1-\omega)D-\omega U)\bfx^{(k)}+\omega b.
+\]
+Para $\omega=1$ se recupera Gauss-Seidel. Elegir $\omega$ adecuadamente puede acelerar la convergencia.
+
+\begin{puente}
+Funciones previstas: \texttt{jacobi}, \texttt{gaussSeidel}, \texttt{sor}, \texttt{radioEspectral}, \texttt{condicion}, \texttt{residuo}. Deben devolver solución, número de iteraciones, historial de residuos y diagnóstico de convergencia.
+\end{puente}
+
+% =========================================================
+\chapter{Ecuaciones no lineales}
+
+\begin{objetivos}
+\begin{itemize}
+  \item Resolver ecuaciones escalares $f(x)=0$ mediante métodos iterativos.
+  \item Definir orden de convergencia, eficiencia y ACOC.
+  \item Estudiar Newton, secante, Steffensen y métodos multipunto.
+  \item Establecer criterios de parada robustos.
+\end{itemize}
+\end{objetivos}
+
+\section{Raíces simples y métodos de punto fijo}
+
+Una raíz $\alpha$ de $f$ es simple si
+\[
+ f(\alpha)=0,
+ \qquad f'(\alpha)\ne 0.
+\]
+Un método iterativo de punto fijo genera
+\[
+ x_{k+1}=g(x_k),\qquad k=0,1,2,\ldots.
+\]
+Bajo condiciones adecuadas, $x_k\to \alpha$.
+
+\section{Método de Newton}
+
+Newton se obtiene al linealizar $f$ en $x_k$:
+\[
+ x_{k+1}=x_k-\frac{f(x_k)}{f'(x_k)}.
+\]
+Tiene convergencia cuadrática para raíces simples si $x_0$ está suficientemente cerca de la raíz y $f$ es regular.
+
+\section{Secante y Steffensen}
+
+La secante reemplaza la derivada por una diferencia dividida:
+\[
+ x_{k+1}=x_k-f(x_k)\frac{x_k-x_{k-1}}{f(x_k)-f(x_{k-1})}.
+\]
+Steffensen evita derivadas aproximando $f'$ mediante valores de $f$:
+\[
+ x_{k+1}=x_k-\frac{f(x_k)^2}{f(x_k+f(x_k))-f(x_k)}.
+\]
+
+\section{Orden de convergencia}
+
+\begin{definicion}[Orden local]
+La sucesión $x_k\to\alpha$ tiene orden $p$ si existe $C>0$ tal que
+\[
+ \lim_{k\to\infty}\frac{\abs{x_{k+1}-\alpha}}{\abs{x_k-\alpha}^p}=C.
+\]
+\end{definicion}
+
+El orden computacional aproximado se estima sin conocer $\alpha$ mediante
+\[
+ \mathrm{ACOC}\approx
+\frac{
+\ln\left(\abs{x_{k+1}-x_k}/\abs{x_k-x_{k-1}}\right)
+}{
+\ln\left(\abs{x_k-x_{k-1}}/\abs{x_{k-1}-x_{k-2}}\right)
+}.
+\]
+
+\section{Índices de eficiencia}
+
+Si un método tiene orden $p$ y usa $d$ evaluaciones funcionales por iteración, el índice de eficiencia es
+\[
+ I=p^{1/d}.
+\]
+Una versión que también penaliza operaciones algebraicas es
+\[
+ IC=p^{1/(d+op)},
+\]
+donde $op$ cuenta productos, cocientes u operaciones relevantes.
+
+\section{Métodos de orden superior}
+
+Métodos como Halley, Chebyshev y Super-Halley emplean derivadas de orden superior para alcanzar orden 3. Una alternativa para aumentar orden sin derivadas altas consiste en usar métodos multipunto, composición o funciones peso.
+
+Por ejemplo, una estructura con predictor de Newton y corrección mediante función peso es
+\[
+ y_k=x_k-\frac{f(x_k)}{f'(x_k)},
+\qquad
+ x_{k+1}=y_k-H(\mu_k)\frac{f(y_k)}{f'(x_k)},
+\qquad
+ \mu_k=\frac{f(y_k)}{f(x_k)}.
+\]
+Condiciones sobre $H$ permiten obtener métodos de orden 4.
+
+\section{Criterios de parada}
+
+En la práctica se combinan:
+\[
+ \abs{x_{k+1}-x_k}<\texttt{tol},
+\qquad
+ \abs{f(x_{k+1})}<\texttt{tol},
+\qquad
+ k\ge \texttt{maxiter}.
+\]
+
+\begin{puente}
+Funciones previstas: \texttt{newton}, \texttt{secante}, \texttt{steffensen}, \texttt{halley}, \texttt{chebyshev}, \texttt{ostrowski}, \texttt{traub}, cálculo de ACOC y comparación de métodos con tablas reproducibles.
+\end{puente}
+
+% =========================================================
+\chapter{Sistemas de ecuaciones no lineales}
+
+\begin{objetivos}
+\begin{itemize}
+  \item Formular sistemas no lineales como $F(X)=0$.
+  \item Extender métodos escalares a dimensión $n$ usando matrices Jacobianas.
+  \item Analizar orden, eficiencia y coste computacional.
+  \item Preparar la implementación de métodos multidimensionales.
+\end{itemize}
+\end{objetivos}
+
+\section{Planteamiento}
+
+Un sistema de $n$ ecuaciones no lineales con $n$ incógnitas se escribe como
+\[
+ F(X)=0,
+\qquad
+ F:D\subset\R^n\to\R^n.
+\]
+Con
+\[
+ X=(x_1,\ldots,x_n)^T,
+\qquad
+ F(X)=(f_1(X),\ldots,f_n(X))^T.
+\]
+Se busca $\alpha\in\R^n$ tal que $F(\alpha)=0$.
+
+\section{Métodos de punto fijo multidimensionales}
+
+Un método iterativo tiene la forma
+\[
+ X^{(k+1)}=G(X^{(k)}).
+\]
+Convergencia significa $X^{(k)}\to\alpha$. El error se mide con normas:
+\[
+ e^{(k)}=X^{(k)}-\alpha.
+\]
+
+\begin{definicion}[Orden multidimensional]
+El método tiene orden $p$ si existen $M>0$ y $k_0$ tales que
+\[
+ \norm{X^{(k+1)}-\alpha}\le M\norm{X^{(k)}-\alpha}^{p},
+\qquad k\ge k_0.
+\]
+\end{definicion}
+
+El ACOC se adapta con normas:
+\[
+\mathrm{ACOC}=\frac{\ln\left(\norm{X^{(k+1)}-X^{(k)}}/\norm{X^{(k)}-X^{(k-1)}}\right)}
+{\ln\left(\norm{X^{(k)}-X^{(k-1)}}/\norm{X^{(k-1)}-X^{(k-2)}}\right)}.
+\]
+
+\section{Método de Newton para sistemas}
+
+La extensión natural de Newton es
+\[
+ X^{(k+1)}=X^{(k)}-[J_F(X^{(k)})]^{-1}F(X^{(k)}).
+\]
+Computacionalmente no se calcula la inversa: se resuelve
+\[
+ J_F(X^{(k)})s^{(k)}=F(X^{(k)}),
+\qquad
+ X^{(k+1)}=X^{(k)}-s^{(k)}.
+\]
+Tiene orden 2 bajo condiciones análogas al caso escalar.
+
+\section{Adaptación de métodos de cuadratura}
+
+Algunos métodos escalares pueden extenderse reemplazando cocientes por sistemas lineales. Por ejemplo, el método de trapecios multidimensional es
+\[
+ Y^{(k)}=X^{(k)}-[J_F(X^{(k)})]^{-1}F(X^{(k)}),
+\]
+\[
+ X^{(k+1)}=X^{(k)}-2[J_F(Y^{(k)})+J_F(X^{(k)})]^{-1}F(X^{(k)}).
+\]
+
+El método de punto medio usa
+\[
+ X^{(k+1)}=X^{(k)}-
+\left[J_F\left(\frac{X^{(k)}+Y^{(k)}}{2}\right)\right]^{-1}F(X^{(k)}).
+\]
+
+\section{Composición y derivada congelada}
+
+Un método importante es Traub para sistemas:
+\[
+ Z^{(k)}=X^{(k)}-[J_F(X^{(k)})]^{-1}F(X^{(k)}),
+\]
+\[
+ X^{(k+1)}=Z^{(k)}-[J_F(X^{(k)})]^{-1}F(Z^{(k)}).
+\]
+La matriz Jacobiana se evalúa una sola vez por iteración y se reutiliza. Esto reduce coste frente a una composición completa de Newton.
+
+\section{Eficiencia en dimensión $n$}
+
+En problemas vectoriales, evaluar $F$ implica $n$ funciones escalares y evaluar $J_F$ implica hasta $n^2$ derivadas parciales. Además, cada iteración suele requerir resolver uno o más sistemas lineales. Por tanto, la eficiencia depende de:
+\begin{itemize}
+  \item orden de convergencia;
+  \item número de evaluaciones de $F$;
+  \item número de evaluaciones de $J_F$;
+  \item número de sistemas lineales y matrices distintas por iteración;
+  \item dimensión $n$.
+\end{itemize}
+
+\section{Criterios de parada}
+
+Se recomiendan criterios combinados:
+\[
+ \norm{X^{(k+1)}-X^{(k)}}<\texttt{tol},
+\qquad
+ \norm{F(X^{(k+1)})}<\texttt{tol},
+\qquad
+ k\ge \texttt{maxiter}.
+\]
+
+\begin{puente}
+Funciones previstas: \texttt{newtonSist}, \texttt{traubSist}, \texttt{trapeciosSist}, \texttt{puntoMedioSist}, \texttt{jarrattSist}, cálculo de ACOC vectorial y comparativas con precisión variable.
+\end{puente}
+
+% =========================================================
+\chapter{Mapa de implementación para la siguiente iteración}
+
+La segunda iteración deberá transformar los resultados anteriores en una librería con una capa MATLAB y una capa Python. Para mantener consistencia, se propone la siguiente estructura conceptual:
+
+\section{Convenciones de entrada y salida}
+
+Cada método debe devolver, como mínimo:
+\begin{itemize}
+  \item aproximación final;
+  \item número de iteraciones o pasos;
+  \item historial de errores, incrementos o residuos;
+  \item indicador de convergencia;
+  \item parámetros usados: tolerancia, máximo de iteraciones, tamaño de paso.
+\end{itemize}
+
+\section{Módulos sugeridos}
+
+\begin{longtable}{@{}p{0.30\textwidth}p{0.58\textwidth}@{}}
+\toprule
+Carpeta & Contenido sugerido \\
+\midrule
+\texttt{core/errores} & error absoluto, relativo, iterativo, orden observado. \\
+\texttt{core/interpolacion} & Newton, Lagrange, Hermite, splines. \\
+\texttt{core/diferenciacion} & diferencias finitas y Richardson. \\
+\texttt{core/integracion} & Newton-Cotes y Gauss. \\
+\texttt{core/pvi} & Euler, Heun, RK4, Adams, predictor-corrector. \\
+\texttt{core/lineales} & Jacobi, Gauss-Seidel, SOR, residuos. \\
+\texttt{core/noLineales} & raíces escalares y sistemas no lineales. \\
+\texttt{examples} & scripts de uso y comparación. \\
+\texttt{tests} & pruebas unitarias y casos de regresión. \\
+\bottomrule
+\end{longtable}
+
+\section{Checklist de calidad}
+
+Antes de incorporar un método a la librería:
+\begin{enumerate}
+  \item Validar dimensiones de entrada.
+  \item Documentar hipótesis matemáticas del método.
+  \item Incluir al menos un ejemplo reproducible.
+  \item Comparar contra solución exacta o referencia de alta precisión cuando exista.
+  \item Registrar historial de convergencia.
+  \item Añadir prueba con tolerancia razonable.
+  \item Replicar la función en Python y comprobar resultados equivalentes.
+\end{enumerate}
+
+\backmatter
+\chapter*{Bibliografía base del módulo}
+\addcontentsline{toc}{chapter}{Bibliografía base del módulo}
+
+Este documento se ha construido como síntesis teórica del temario proporcionado para Métodos Numéricos Aplicados I. Las referencias internas corresponden a los diez temas de la primera parte: introducción a MATLAB, preliminares de cálculo numérico, interpolación, diferenciación numérica, integración numérica, problemas de valor inicial I y II, sistemas lineales, ecuaciones no lineales y sistemas no lineales.
+
+\end{document}

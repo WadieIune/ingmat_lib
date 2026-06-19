@@ -1,0 +1,28 @@
+IngMat-EDES-Library/
+├── docs/latex/
+│   ├── main.tex
+│   ├── tema01_variables_aleatorias.tex
+│   ├── ...
+│   └── tema10_vasicek.tex
+├── examples/
+│   ├── tema01_variables.py
+│   ├── tema02_vectores.py
+│   ├── tema03_wiener_poisson.py
+│   ├── tema04_monte_carlo_eda.py
+│   ├── tema05_media_cuadratica.py
+│   ├── tema06_densidad_riccati.py
+│   ├── tema07_sis_aleatorio.py
+│   ├── tema08_integrales_ito.py
+│   ├── tema09_euler_maruyama.py
+│   └── tema10_vasicek.py
+├── src/ingmat_edas/
+│   ├── random_variables.py
+│   ├── processes.py
+│   ├── rde.py
+│   ├── sde.py
+│   └── plots.py
+├── tests/
+├── pyproject.toml
+├── README.md
+├── FUENTES.md
+└── Makefile

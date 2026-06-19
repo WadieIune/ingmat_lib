@@ -1,0 +1,44 @@
+\section{Procesos discretos, martingalas y cadenas de Markov}
+
+\subsection{Objetivo}
+El primer bloque financiero consolida esperanza condicionada, filtraciones, camino aleatorio, martingalas discretas y cadenas de Markov. Estos objetos son la base discreta de muchos modelos de finanzas: arboles binomiales, modelos de rating, simulacion de estrategias y aproximacion de procesos continuos.
+
+\subsection{Esperanza condicionada como proyeccion}
+Dada una variable aleatoria integrable $X$ y una informacion $\mathcal F$, la esperanza condicionada $\mathbb E[X\mid \mathcal F]$ es la mejor prediccion de $X$ con la informacion disponible. En un espacio finito generado por una particion $A_1,\ldots,A_m$,
+\[
+\mathbb E[X\mid\mathcal F](\omega)=\sum_{j=1}^m \frac{\mathbb E[X\mathbf 1_{A_j}]}{\mathbb P(A_j)}\mathbf 1_{A_j}(\omega).
+\]
+Esta interpretacion es esencial para entender martingalas: un proceso $M_n$ es martingala si
+\[
+\mathbb E[M_{n+1}\mid \mathcal F_n]=M_n.
+\]
+
+\subsection{Camino aleatorio y ruina del jugador}
+El camino aleatorio se define por
+\[
+S_n=S_0+\sum_{j=1}^n X_j,\qquad X_j=\begin{cases}+1,&p,\\ -1,&1-p.\end{cases}
+\]
+En el caso simetrico $p=1/2$, $S_n$ es martingala. Con barreras absorbentes $0$ y $N$, la probabilidad de ruina empezando en $i$ es
+\[
+q_i=\begin{cases}
+1-i/N,&p=1/2,\\
+\dfrac{(\frac{1-p}{p})^i-(\frac{1-p}{p})^N}{1-(\frac{1-p}{p})^N},&p\ne 1/2.
+\end{cases}
+\]
+
+\subsection{Cadenas de Markov}
+Una cadena homogenea con matriz de transicion $P$ verifica
+\[
+\mathbb P(X_{n+1}=j\mid X_n=i,X_{n-1},\ldots,X_0)=p_{ij}.
+\]
+La matriz a $k$ pasos es $P^k$. En migracion crediticia, si el estado de default es absorbente, la columna de default de $P^k$ da la probabilidad acumulada de default antes o en el ano $k$; la probabilidad de default exactamente en el ano $k$ se obtiene por diferencia:
+\[
+\mathbb P(\tau=k)=\mathbb P(X_k=D)-\mathbb P(X_{k-1}=D).
+\]
+
+\subsection{Scripts asociados}
+\begin{itemize}
+\item \texttt{m02\_01\_random\_walk\_markov.py}: camino aleatorio, ruina del jugador y cadena $X_n=\max(Y_1,\ldots,Y_n)$.
+\item \texttt{m02\_02\_markov\_ratings\_default.py}: potencias de una matriz de rating, default acumulado y default exacto por ano.
+\item Funciones: \texttt{simulate\_random\_walk}, \texttt{gambler\_ruin\_probability}, \texttt{simulate\_markov\_chain}, \texttt{default\_probabilities}.
+\end{itemize}

@@ -1,0 +1,18 @@
+modulo_riesgos/
+├── README.md
+├── latex/
+│   ├── modulo_riesgos.tex
+│   ├── modulo_riesgos.pdf
+│   └── sections/
+│       ├── 00_introduccion.tex
+│       ├── 01_opciones.tex
+│       ├── 02_var.tex
+│       ├── 03_alm_liquidez.tex
+│       ├── 04_ejercicios.tex
+│       └── 05_anexos.tex
+└── code/
+    ├── risk_options.py
+    ├── var_models.py
+    ├── structural_liquidity_risk.py
+    ├── run_examples.py
+    └── requirements.txt

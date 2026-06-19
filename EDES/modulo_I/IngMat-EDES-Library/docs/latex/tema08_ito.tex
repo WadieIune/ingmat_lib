@@ -1,0 +1,54 @@
+\section{Tema 8: Integral de Itô y resolución de integrales estocásticas}
+
+\subsection{Objetivo}
+El tema introduce las EDEs y la integral de Itô, necesaria cuando tanto integrando como integrador son procesos estocásticos, especialmente con el proceso de Wiener.
+
+\subsection{De ODE a EDE}
+El interés compuesto determinista
+\[
+\dot S(t)=\mu S(t)
+\]
+se aleatoriza perturbando la rentabilidad con ruido blanco:
+\[
+dS(t)=\mu S(t)\,dt+\sigma S(t)\,dW(t).
+\]
+Una EDE general se escribe
+\[
+dX(t)=A^{(1)}(t,X(t))\,dt+A^{(2)}(t,X(t))\,dW(t).
+\]
+
+\subsection{Integral de Itô}
+Para un proceso adaptado \(X(t)\) con \(\int_0^T\mathbb E[X(t)^2]dt<\infty\),
+\[
+\int_0^T X(t)\,dW(t)=\lim_{\|\Pi\|\to 0}\sum_i X(t_i)(W(t_{i+1})-W(t_i))
+\]
+en media cuadrática. El uso de puntos izquierdos es esencial: codifica que el integrando no anticipa el futuro.
+
+Propiedades:
+\[
+\mathbb E\left[\int_0^T X(t)dW(t)\right]=0,
+\qquad
+\mathbb E\left[\left(\int_0^T X(t)dW(t)\right)^2\right]=\int_0^T\mathbb E[X(t)^2]dt.
+\]
+
+\subsection{Lema de Itô}
+Si \(f\in C^{1,2}\) y \(X(t)\) satisface la EDE anterior, entonces
+\[
+df(t,X(t))=\left(f_t+A^{(1)}f_x+\frac12(A^{(2)})^2f_{xx}\right)dt+A^{(2)}f_x\,dW(t).
+\]
+
+\subsection{Ejemplo}
+Tomando \(f(x)=x^2\),
+\[
+d(W(t)^2)=2W(t)dW(t)+dt,
+\]
+por lo que
+\[
+\int_0^T W(t)dW(t)=\frac12(W(T)^2-T).
+\]
+
+\subsection{Script asociado}
+\begin{itemize}
+\item \texttt{examples/tema08\_integrales\_ito.py}: aproxima \(\int_0^T W(t)dW(t)\) y compara con la identidad del lema de Itô.
+\item Funciones de librería: \texttt{ito\_integral\_left}, \texttt{simulate\_wiener}.
+\end{itemize}

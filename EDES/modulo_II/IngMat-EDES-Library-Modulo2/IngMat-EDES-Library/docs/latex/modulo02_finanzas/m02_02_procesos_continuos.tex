@@ -1,0 +1,55 @@
+\section{Procesos continuos: Browniano, puente Browniano y Poisson}
+
+\subsection{Movimiento Browniano}
+El movimiento Browniano estandar $W_t$ se caracteriza por:
+\begin{itemize}
+\item $W_0=0$ casi seguro.
+\item Incrementos independientes.
+\item Incrementos estacionarios y gaussianos: $W_t-W_s\sim N(0,t-s)$ si $0\le s<t$.
+\item Trayectorias continuas casi seguro.
+\end{itemize}
+En una rejilla $0=t_0<t_1<\cdots<t_n=T$ se simula por recurrencia:
+\[
+W_{t_j}=W_{t_{j-1}}+\sqrt{t_j-t_{j-1}}Z_j,
+\qquad Z_j\sim N(0,1).
+\]
+
+\subsection{Camino aleatorio reescalado}
+El camino aleatorio con saltos $\pm\sqrt{\Delta t}$ aproxima al Browniano cuando $\Delta t\to0$:
+\[
+S_{(j+1)\Delta t}=S_{j\Delta t}+\sqrt{\Delta t}X_{j+1}.
+\]
+La escala espacial correcta es $\sqrt{\Delta t}$ porque mantiene varianza finita y no degenerada.
+
+\subsection{Puente Browniano}
+El puente Browniano estandar en $[0,1]$ puede construirse como
+\[
+B_t=W_t-tW_1.
+\]
+Por tanto $B_0=B_1=0$ y, para cada $t$, $B_t\sim N(0,t(1-t))$. Tambien puede simularse condicionalmente. Si conocemos $W_{t_1}=x$ y $W_{t_3}=y$, entonces
+\[
+W_{t_2}\mid (W_{t_1}=x,W_{t_3}=y)\sim N\left(\frac{t_3-t_2}{t_3-t_1}x+\frac{t_2-t_1}{t_3-t_1}y,\frac{(t_3-t_2)(t_2-t_1)}{t_3-t_1}\right).
+\]
+
+\subsection{Browniano bidimensional}
+Para dos Brownianos con correlacion $\rho$ se generan normales independientes $Z_1,Z_2$ y se define
+\[
+\Delta W^{(1)}=\sqrt{\Delta t}Z_1,
+\qquad
+\Delta W^{(2)}=\sqrt{\Delta t}\left(\rho Z_1+\sqrt{1-\rho^2}Z_2\right).
+\]
+Esto traslada directamente la logica de las hojas Excel de Browniano 2D a Python vectorizado.
+
+\subsection{Proceso de Poisson por tiempos entre saltos}
+Si $N_t$ es Poisson de intensidad $\lambda$, los tiempos entre saltos son i.i.d. exponenciales de media $1/\lambda$:
+\[
+T_k-T_{k-1}\sim \operatorname{Exp}(\lambda).
+\]
+Simular llegadas y despues convertirlas en conteos acumulados evita discretizar el eje temporal innecesariamente.
+
+\subsection{Scripts asociados}
+\begin{itemize}
+\item \texttt{m02\_03\_brownian\_poisson.py}: Browniano por normales, camino reescalado y Poisson por interarribos.
+\item \texttt{m02\_04\_brownian\_bridge.py}: puente Browniano y contraste empirico en $t=0.4$ y $t=0.8$.
+\item Funciones: \texttt{simulate\_brownian\_motion}, \texttt{brownian\_bridge\_from\_motion}, \texttt{simulate\_correlated\_brownian\_2d}, \texttt{simulate\_poisson\_interarrivals}.
+\end{itemize}

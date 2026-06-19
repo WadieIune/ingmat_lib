@@ -1,0 +1,1493 @@
+\documentclass[11pt,a4paper,openany,oneside]{book}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsfonts,mathtools}
+\usepackage{amsthm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{multicol}
+
+\geometry{margin=2.45cm}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!50!black,
+    urlcolor=blue!50!black,
+    citecolor=blue!50!black,
+    pdftitle={Modulo teorico de Metodos Numericos Aplicados II},
+    pdfauthor={IngMat-Library}
+}
+
+\definecolor{ingmatblue}{RGB}{0,137,168}
+\definecolor{ingmatgreen}{RGB}{111,164,43}
+\definecolor{ingmatgray}{RGB}{245,247,248}
+\definecolor{codegray}{RGB}{248,248,248}
+\definecolor{darkred}{RGB}{145,35,35}
+
+\pagestyle{fancy}
+\setlength{\headheight}{28pt}
+\fancyhf{}
+\fancyhead[LE,RO]{\thepage}
+\fancyhead[RE]{\leftmark}
+\fancyhead[LO]{\rightmark}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{ingmatblue}}
+  {\filleft\Large\chaptername\ \thechapter}
+  {1ex}
+  {\titlerule\vspace{1ex}\filright\Huge}
+  [\vspace{1ex}\titlerule]
+
+\setlist[itemize]{topsep=2pt,itemsep=2pt,parsep=1pt}
+\setlist[enumerate]{topsep=2pt,itemsep=2pt,parsep=1pt}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+
+\newtheorem{definicion}{Definición}[chapter]
+\newtheorem{teorema}{Teorema}[chapter]
+\newtheorem{proposicion}{Proposición}[chapter]
+\newtheorem{observacion}{Observación}[chapter]
+
+\newcounter{ejercicio}[chapter]
+\renewcommand{\theejercicio}{\thechapter.\arabic{ejercicio}}
+\newenvironment{ejercicio}[1][]
+{\refstepcounter{ejercicio}\begin{tcolorbox}[breakable,colback=white,colframe=ingmatgreen,title={Ejercicio \theejercicio\if\relax\detokenize{#1}\relax\else\ -- #1\fi},fonttitle=\bfseries]}
+{\end{tcolorbox}}
+
+\newtcolorbox{objetivos}{breakable,colback=ingmatgray,colframe=ingmatblue,title=Objetivos del tema,fonttitle=\bfseries}
+\newtcolorbox{idea}{breakable,colback=blue!3!white,colframe=ingmatblue,title=Idea clave,fonttitle=\bfseries}
+\newtcolorbox{puente}{breakable,colback=green!4!white,colframe=ingmatgreen,title=Puente a la librería,fonttitle=\bfseries}
+\newtcolorbox{advertencia}{breakable,colback=red!3!white,colframe=darkred,title=Precaución,fonttitle=\bfseries}
+\newtcolorbox{algoritmo}{breakable,colback=yellow!4!white,colframe=orange!70!black,title=Esquema algorítmico,fonttitle=\bfseries}
+\newtcolorbox{resumen}{breakable,colback=ingmatgray,colframe=gray!60!black,title=Resumen operativo,fonttitle=\bfseries}
+
+\lstdefinestyle{pseudo}{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codegray},
+  frame=single,
+  framerule=0.3pt,
+  rulecolor=\color{gray!60},
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  breaklines=true,
+  xleftmargin=1em,
+  xrightmargin=1em
+}
+\lstset{style=pseudo}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\order}[1]{\mathcal{O}\!\left(#1\right)}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bfu}{\mathbf{u}}
+\newcommand{\bfx}{\mathbf{x}}
+\newcommand{\bfA}{\mathbf{A}}
+\newcommand{\bfF}{\mathbf{F}}
+\newcommand{\sen}{\operatorname{sen}}
+\newcommand{\diag}{\operatorname{diag}}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{1.5cm}
+{\Huge\bfseries\color{ingmatblue} Métodos Numéricos Aplicados II\\[0.35cm]}
+{\LARGE Módulo teórico y banco de ejercicios en \LaTeX}\par
+\vspace{0.9cm}
+{\large Iteración 3 de 4: documentación teórica para la base de la librería}\par
+\vfill
+\begin{tcolorbox}[colback=ingmatgray,colframe=ingmatblue,width=0.88\textwidth]
+\textbf{Propósito.} Este documento consolida la parte teórica de Métodos Numéricos II y añade un banco de ejercicios guiado. La estructura está preparada para que la siguiente iteración incorpore scripts MATLAB y su traslado a Python.
+\end{tcolorbox}
+\vfill
+{\large IngMat-Library}\par
+{\large Versión 1.0}\par
+{\large \today}\par
+\end{titlepage}
+
+\frontmatter
+\tableofcontents
+
+\chapter*{Alcance del módulo}
+\addcontentsline{toc}{chapter}{Alcance del módulo}
+
+Este módulo corresponde a la tercera entrega del proyecto: \textbf{Módulo teórico de Métodos Numéricos II}. Continúa el bloque anterior de Métodos Numéricos I y se centra en problemas de frontera, ecuaciones en derivadas parciales y elementos finitos. La orientación del documento es doble: servir como apunte autocontenido y funcionar como especificación matemática para el futuro módulo práctico.
+
+\begin{idea}
+La progresión conceptual es: problemas de frontera unidimensionales $\rightarrow$ diferencias finitas $\rightarrow$ EDPs parabólicas, hiperbólicas y elípticas $\rightarrow$ formulación variacional y elementos finitos.
+\end{idea}
+
+\section*{Material integrado}
+\addcontentsline{toc}{section}{Material integrado}
+
+Se han integrado los diez temas teóricos y los ejercicios aportados para los temas 1 a 8. Para los temas 9 y 10 se han incorporado ejercicios adicionales de consolidación, de forma que todos los capítulos tengan una base de práctica asociada. El objetivo no es sustituir el material original, sino convertirlo en una guía unificada, ordenada y lista para el desarrollo computacional posterior.
+
+\section*{Convenciones de notación}
+\addcontentsline{toc}{section}{Convenciones de notación}
+
+\begin{longtable}{p{0.25\textwidth}p{0.65\textwidth}}
+\toprule
+Símbolo & Significado \\
+\midrule
+$h$ & Paso espacial. \\
+$k$ & Paso temporal. \\
+$x_i=a+ih$ & Nodo espacial en una malla uniforme. \\
+$t_j=jk$ & Nodo temporal. \\
+$u_{i,j}$ & Aproximación de $u(x_i,t_j)$. \\
+$\order{h^p}$ & Orden de error respecto al paso $h$. \\
+$\Delta$ & Discriminante usado para clasificar EDPs lineales de segundo orden. \\
+$\rho(H)$ & Radio espectral de una matriz de iteración. \\
+$\norm{\cdot}$ & Norma vectorial o matricial. \\
+\bottomrule
+\end{longtable}
+
+\mainmatter
+
+% =========================================================
+\chapter{Introducción a Métodos Numéricos II}
+
+\begin{objetivos}
+\begin{itemize}
+  \item Identificar los problemas matemáticos que se resolverán: problemas de frontera, EDPs y formulaciones variacionales.
+  \item Distinguir las familias parabólica, hiperbólica y elíptica.
+  \item Recordar las herramientas heredadas de Métodos Numéricos I: aproximación de funciones, cuadratura, sistemas lineales y PVI.
+  \item Fijar el lenguaje de errores: truncamiento, redondeo, consistencia, estabilidad y convergencia.
+\end{itemize}
+\end{objetivos}
+
+\section{Problemas que se desean resolver}
+
+En esta segunda parte se estudian técnicas de aproximación para modelos que aparecen de forma natural en ingeniería, física, economía y ciencias aplicadas. Una gran parte de ellos no admite solución analítica sencilla, por lo que se reemplaza el problema continuo por un problema discreto.
+
+Los bloques principales son:
+\begin{enumerate}
+  \item \textbf{Problemas de frontera unidimensionales}: ecuaciones diferenciales ordinarias con condiciones en los extremos del intervalo.
+  \item \textbf{Ecuaciones en derivadas parciales}: modelos donde la incógnita depende de varias variables independientes, normalmente espacio y tiempo.
+  \item \textbf{Elementos finitos}: reformulación variacional de problemas de frontera y aproximación por funciones base locales.
+\end{enumerate}
+
+\section{Problemas de frontera}
+
+Un problema de frontera típico de segundo orden es
+\[
+ y''=f(x,y,y'),\qquad x\in[a,b],\qquad y(a)=\alpha,\quad y(b)=\beta.
+\]
+A diferencia de un problema de valor inicial, las condiciones no están concentradas en $a$, sino distribuidas en la frontera del intervalo. Las condiciones pueden ser:
+\begin{itemize}
+  \item \textbf{Dirichlet}: se prescribe el valor de la función.
+  \item \textbf{Naturales o Neumann}: se prescribe la derivada o una combinación con ella.
+  \item \textbf{Mixtas}: una frontera prescribe valor y otra prescribe derivada o combinación lineal.
+\end{itemize}
+
+\section{EDPs de segundo orden y clasificación}
+
+Una EDP lineal de segundo orden en dos variables puede escribirse como
+\[
+A u_{xx}+B u_{xy}+C u_{yy}+D u_x+E u_y+F u+G=0.
+\]
+La clasificación se realiza mediante
+\[
+\Delta=B^2-4AC
+\]
+si se usa la forma completa con coeficiente $B$ delante de $u_{xy}$, o mediante una convención equivalente $B^2-AC$ cuando el término mixto se normaliza de otro modo. Conceptualmente:
+\[
+\Delta<0 \Rightarrow \text{elíptica},\qquad
+\Delta=0 \Rightarrow \text{parabólica},\qquad
+\Delta>0 \Rightarrow \text{hiperbólica}.
+\]
+
+\begin{resumen}
+\begin{tabular}{p{0.24\textwidth}p{0.32\textwidth}p{0.34\textwidth}}
+\toprule
+Tipo & Modelo prototipo & Fenómeno típico \\
+\midrule
+Parabólico & $u_t=\alpha^2 u_{xx}$ & difusión de calor, transporte disipativo \\
+Hiperbólico & $u_{tt}=\alpha^2 u_{xx}$ & ondas, vibraciones, propagación \\
+Elíptico & $u_{xx}+u_{yy}=f$ & estados estacionarios, potenciales \\
+\bottomrule
+\end{tabular}
+\end{resumen}
+
+\section{Errores en el proceso numérico}
+
+La sustitución de un problema continuo por un problema discreto introduce errores. Los más importantes son:
+\begin{itemize}
+  \item \textbf{Error de truncamiento}: aparece al reemplazar derivadas, integrales o series infinitas por fórmulas finitas.
+  \item \textbf{Error de redondeo}: se debe a la precisión finita de la máquina.
+  \item \textbf{Error total}: combina truncamiento y redondeo.
+\end{itemize}
+
+Para un esquema de diferencias finitas $F(u_{i,j})=0$, la consistencia exige que al sustituir la solución exacta $U$ en el esquema se obtenga un residuo que tiende a cero cuando la malla se refina. La estabilidad controla la amplificación de perturbaciones. La convergencia significa que la solución discreta se aproxima a la exacta.
+
+\begin{teorema}[Equivalencia de Lax]
+Para un problema lineal bien planteado y un esquema consistente, la estabilidad es equivalente a la convergencia.
+\end{teorema}
+
+\begin{puente}
+La librería práctica debe incluir utilidades comunes para construir mallas, evaluar errores exactos cuando exista solución analítica, estimar órdenes de convergencia y calcular residuos. Estas utilidades se reutilizarán en todos los temas posteriores.
+\end{puente}
+
+\section{Ejercicios de consolidación}
+
+\begin{ejercicio}[orden de una diferencia central]
+Usa desarrollos de Taylor alrededor de $x$ para justificar que
+\[
+\frac{y(x+h)-2y(x)+y(x-h)}{h^2}=y''(x)+\order{h^2}.
+\]
+\textbf{Solución orientativa.} Desarrolla $y(x+h)$ e $y(x-h)$ hasta orden cuatro y suma ambas expresiones. Los términos impares se cancelan y queda
+\[
+y(x+h)-2y(x)+y(x-h)=h^2y''(x)+\frac{h^4}{12}y^{(4)}(\xi),
+\]
+por lo que al dividir por $h^2$ se obtiene una aproximación de segundo orden.
+\end{ejercicio}
+
+\begin{ejercicio}[estimación experimental del orden]
+Supón que un método produce $f(h)=a_0+a_1h^p+a_2h^{p+1}+\cdots$. Demuestra que
+\[
+\lim_{h\to0}\frac{f(2h)-f(h)}{f(h)-f(h/2)}=2^p.
+\]
+\textbf{Solución orientativa.} Sustituye la expansión en el cociente. El término dominante del numerador es $a_1(2^p-1)h^p$ y el del denominador $a_1(1-2^{-p})h^p$. El cociente entre ambos es $2^p$.
+\end{ejercicio}
+
+% =========================================================
+\chapter{Problemas de frontera unidimensionales: métodos de disparo}
+
+\begin{objetivos}
+\begin{itemize}
+  \item Formular problemas de frontera lineales y no lineales.
+  \item Transformar problemas de frontera en problemas de valor inicial.
+  \item Desarrollar el método de disparo lineal y su extensión no lineal mediante secante o Newton.
+  \item Relacionar el orden del método de disparo con el orden del integrador usado para los PVI auxiliares.
+\end{itemize}
+\end{objetivos}
+
+\section{Planteamiento general}
+
+El problema de frontera de segundo orden con condiciones Dirichlet es
+\[
+ y''=f(x,y,y'),\qquad x\in[a,b],\qquad y(a)=\alpha,\quad y(b)=\beta.
+\]
+Si $f$ es lineal en $y$ e $y'$, se escribe
+\[
+ y''=p(x)y'+q(x)y+r(x).
+\]
+El método de disparo interpreta la pendiente inicial desconocida $y'(a)$ como un parámetro. Se resuelve un PVI y se ajusta el parámetro hasta satisfacer la condición en $b$.
+
+\section{Disparo lineal con condiciones Dirichlet}
+
+Para
+\[
+ y''=p(x)y'+q(x)y+r(x),\quad y(a)=\alpha,\quad y(b)=\beta,
+\]
+se resuelven dos PVI:
+\[
+\begin{cases}
+ y_1''=p(x)y_1'+q(x)y_1+r(x),\\
+ y_1(a)=\alpha,\quad y_1'(a)=0,
+\end{cases}
+\qquad
+\begin{cases}
+ y_2''=p(x)y_2'+q(x)y_2,\\
+ y_2(a)=0,\quad y_2'(a)=1.
+\end{cases}
+\]
+Si $y_2(b)\ne0$, la solución es
+\[
+ y(x)=y_1(x)+\frac{\beta-y_1(b)}{y_2(b)}y_2(x).
+\]
+
+\begin{algoritmo}
+\begin{lstlisting}
+Entrada: p, q, r, a, b, alpha, beta, N, integrador_PVI
+1. Construir la malla x_i = a + i h.
+2. Resolver el PVI no homogeneo con y1(a)=alpha, y1'(a)=0.
+3. Resolver el PVI homogeneo con y2(a)=0, y2'(a)=1.
+4. Calcular C = (beta - y1(b))/y2(b).
+5. Devolver y_i = y1_i + C*y2_i.
+\end{lstlisting}
+\end{algoritmo}
+
+\section{Condiciones naturales y mixtas}
+
+Cuando las condiciones de frontera contienen derivadas, por ejemplo
+\[
+ a_1y(a)+a_2y'(a)=\gamma_a,
+ \qquad b_1y(b)+b_2y'(b)=\gamma_b,
+\]
+el esquema de combinación lineal sigue siendo válido, pero los coeficientes se obtienen imponiendo ambas condiciones de contorno. En la práctica se resuelve un sistema $2\times2$ para las constantes de la combinación.
+
+\section{Disparo no lineal}
+
+Para
+\[
+ y''=f(x,y,y'),\qquad y(a)=\alpha,
+\qquad y(b)=\beta,
+\]
+se define, para cada pendiente inicial $s$,
+\[
+ z_s''=f(x,z_s,z_s'),\qquad z_s(a)=\alpha,
+\qquad z_s'(a)=s.
+\]
+El objetivo es encontrar una raíz de
+\[
+ \Phi(s)=z_s(b)-\beta.
+\]
+
+\subsection{Método de la secante}
+
+Dados $s_0$ y $s_1$, se actualiza
+\[
+ s_{m+1}=s_m-\Phi(s_m)\frac{s_m-s_{m-1}}{\Phi(s_m)-\Phi(s_{m-1})}.
+\]
+Cada evaluación de $\Phi$ requiere resolver un PVI.
+
+\subsection{Método de Newton}
+
+Newton requiere $\Phi'(s)$. Para obtenerla, se deriva el PVI respecto al parámetro $s$. Si
+\[
+ u(x)=\frac{\partial z_s(x)}{\partial s},
+\]
+entonces
+\[
+ u''=f_y(x,z_s,z_s')u+f_{y'}(x,z_s,z_s')u',
+ \qquad u(a)=0,
+ \qquad u'(a)=1.
+\]
+Por tanto,
+\[
+ s_{m+1}=s_m-\frac{z_{s_m}(b)-\beta}{u_{s_m}(b)}.
+\]
+
+\begin{advertencia}
+El método de disparo puede ser sensible a la estimación inicial, especialmente en problemas no lineales o inestables. Una mala pendiente inicial puede llevar a trayectorias que crecen rápidamente antes de llegar a $b$.
+\end{advertencia}
+
+\section{Ejercicios de consolidación}
+
+\begin{ejercicio}[justificación de la fórmula lineal]
+Demuestra que si $y_1$ e $y_2$ son las soluciones auxiliares anteriores, entonces
+\[
+ y(x)=y_1(x)+\frac{\beta-y_1(b)}{y_2(b)}y_2(x)
+\]
+satisface la ecuación lineal y las condiciones $y(a)=\alpha$, $y(b)=\beta$.
+\textbf{Solución orientativa.} Usa superposición. La ecuación para $y_1+Cy_2$ tiene término no homogéneo $r(x)$ porque $y_2$ resuelve el problema homogéneo. Además, $y(a)=\alpha+C\cdot0=\alpha$ y se elige $C$ para que $y(b)=\beta$.
+\end{ejercicio}
+
+\begin{ejercicio}[disparo lineal manual]
+Aplica el disparo lineal, usando Euler con $h=0.5$, al problema
+\[
+ y''=-y'-y+\ln x,\qquad x\in[1,2],\qquad y(1)=0,
+ \quad y(2)=\ln 2.
+\]
+Escribe los dos sistemas de primer orden auxiliares.
+\textbf{Solución orientativa.} Usa $u_1=y$, $u_2=y'$. El primer sistema es
+\[
+ u_1'=u_2,\\ u_2'=-u_2-u_1+\ln x,
+\]
+con $(u_1(1),u_2(1))=(0,0)$. El segundo es
+\[
+ v_1'=v_2,
+ \qquad v_2'=-v_2-v_1,
+\]
+con $(v_1(1),v_2(1))=(0,1)$. Después combina ambas trayectorias para alcanzar $y(2)=\ln2$.
+\end{ejercicio}
+
+\begin{ejercicio}[disparo no lineal]
+Para
+\[
+ y''=-(y')^2-y+\ln x,
+ \qquad x\in[1,2],
+ \qquad y(1)=0,
+ \quad y(2)=\ln2,
+\]
+plantea el método de disparo no lineal con secante. Indica qué función escalar debe anularse.
+\textbf{Solución orientativa.} Para cada pendiente $s$, se resuelve el PVI $z_s(1)=0$, $z_s'(1)=s$. La función a anular es $\Phi(s)=z_s(2)-\ln2$.
+\end{ejercicio}
+
+\begin{puente}
+Funciones a implementar: \texttt{disparo\_lineal}, \texttt{disparo\_no\_lineal\_secante}, \texttt{disparo\_no\_lineal\_newton}. Todas deben aceptar un integrador de PVI como dependencia para poder reutilizar Euler, Runge-Kutta u otros métodos.
+\end{puente}
+
+% =========================================================
+\chapter{Problemas de frontera unidimensionales: diferencias finitas}
+
+\begin{objetivos}
+\begin{itemize}
+  \item Reemplazar derivadas por cocientes en diferencias.
+  \item Transformar problemas de frontera lineales en sistemas lineales tridiagonales.
+  \item Resolver sistemas tridiagonales mediante el algoritmo de Crout.
+  \item Formular problemas no lineales como sistemas algebraicos resueltos con Newton.
+\end{itemize}
+\end{objetivos}
+
+\section{Diferencias finitas básicas}
+
+Para una función suficientemente suave:
+\[
+ f'(x_i)\approx \frac{f(x_{i+1})-f(x_i)}{h}\quad\text{progresiva},
+\]
+\[
+ f'(x_i)\approx \frac{f(x_i)-f(x_{i-1})}{h}\quad\text{regresiva},
+\]
+\[
+ f'(x_i)\approx \frac{f(x_{i+1})-f(x_{i-1})}{2h}\quad\text{central}.
+\]
+La aproximación central de la segunda derivada es
+\[
+ f''(x_i)\approx\frac{f(x_{i+1})-2f(x_i)+f(x_{i-1})}{h^2}.
+\]
+
+\section{Problema lineal con Dirichlet}
+
+Consideremos
+\[
+ y''=p(x)y'+q(x)y+r(x),\quad x\in[a,b],\quad y(a)=\alpha,
+ \quad y(b)=\beta.
+\]
+Tomamos $N$ incógnitas interiores y la malla
+\[
+ h=\frac{b-a}{N+1},\qquad x_i=a+ih,
+ \qquad i=0,1,\ldots,N+1.
+\]
+Al usar diferencias centrales:
+\[
+\frac{y_{i+1}-2y_i+y_{i-1}}{h^2}
+=p_i\frac{y_{i+1}-y_{i-1}}{2h}+q_i y_i+r_i.
+\]
+Reordenando:
+\[
+-\left(1+\frac{h}{2}p_i\right)y_{i-1}
++\left(2+h^2q_i\right)y_i
+-\left(1-\frac{h}{2}p_i\right)y_{i+1}
+=-h^2r_i.
+\]
+Esto genera un sistema tridiagonal $Ay=d$.
+
+\section{Algoritmo de Crout para matrices tridiagonales}
+
+Sea $A$ tridiagonal con diagonal principal $a_i$, superdiagonal $b_i$ y subdiagonal $c_i$. Se factoriza $A=LU$ con $U$ de diagonal unitaria. Las recurrencias son:
+\[
+ \ell_1=a_1,
+ \qquad u_1=\frac{b_1}{\ell_1},
+\]
+\[
+ \ell_i=a_i-c_{i-1}u_{i-1},
+ \qquad u_i=\frac{b_i}{\ell_i},
+ \quad i=2,\ldots,n-1,
+\]
+\[
+ \ell_n=a_n-c_{n-1}u_{n-1}.
+\]
+Después se resuelven $Lz=d$ y $Ux=z$.
+
+\begin{algoritmo}
+\begin{lstlisting}
+Entrada: dp, ds, di, d
+1. Factorizar la matriz tridiagonal: l_1=dp_1, u_1=ds_1/l_1.
+2. Para i=2,...,n-1: l_i=dp_i-di_{i-1}u_{i-1}, u_i=ds_i/l_i.
+3. Sustitucion directa: resolver L z = d.
+4. Sustitucion inversa: resolver U x = z.
+Salida: x.
+\end{lstlisting}
+\end{algoritmo}
+
+\section{Condiciones no Dirichlet}
+
+Si aparece una condición como
+\[
+ a_1y(a)+a_2y'(a)=\gamma_a,
+\]
+se debe aproximar $y'(a)$ mediante una diferencia progresiva, regresiva ficticia o una fórmula de mayor orden. Esto modifica la primera ecuación del sistema y puede aumentar el número de incógnitas si el valor de frontera deja de ser conocido.
+
+\section{Diferencias finitas no lineales}
+
+Para
+\[
+ y''=f(x,y,y'),
+\]
+el esquema central conduce a
+\[
+ F_i(y_{i-1},y_i,y_{i+1})=\frac{y_{i+1}-2y_i+y_{i-1}}{h^2}
+-f\left(x_i,y_i,\frac{y_{i+1}-y_{i-1}}{2h}\right)=0.
+\]
+Se obtiene un sistema no lineal $F(Y)=0$ que se resuelve con Newton:
+\[
+ J_F(Y^{(m)})s^{(m)}=-F(Y^{(m)}),
+ \qquad Y^{(m+1)}=Y^{(m)}+s^{(m)}.
+\]
+
+\begin{advertencia}
+En problemas no lineales, la matriz jacobiana suele ser tridiagonal si el esquema usa solo $y_{i-1}$, $y_i$, $y_{i+1}$. Conviene explotar esta estructura en lugar de usar una matriz densa.
+\end{advertencia}
+
+\section{Ejercicios de consolidación}
+
+\begin{ejercicio}[sistema para un problema lineal]
+Plantea el sistema de diferencias finitas para
+\[
+ r u''+u'=1+r,
+ \qquad r\in[1,3],
+ \qquad u(1)=2,
+ \quad u(3)=4,
+\]
+con cuatro subintervalos.
+\textbf{Solución orientativa.} Con $h=0.5$ y nodos interiores $r_1=1.5$, $r_2=2$, $r_3=2.5$, usa
+\[
+r_i\frac{u_{i+1}-2u_i+u_{i-1}}{h^2}+\frac{u_{i+1}-u_{i-1}}{2h}=1+r_i.
+\]
+Los valores $u_0=2$ y $u_4=4$ pasan al término independiente.
+\end{ejercicio}
+
+\begin{ejercicio}[condiciones naturales]
+Repite el planteamiento anterior para
+\[
+ u(1)+u'(1)=2,
+ \qquad u(3)-3u'(3)=4.
+\]
+\textbf{Solución orientativa.} En este caso $u_0$ y $u_4$ ya no son conocidos. Aproxima $u'(1)$ y $u'(3)$ con fórmulas de borde y añade dos ecuaciones al sistema para las condiciones de frontera.
+\end{ejercicio}
+
+\begin{ejercicio}[jacobiano no lineal]
+Para el esquema
+\[
+F_i(Y)=\frac{y_{i+1}-2y_i+y_{i-1}}{h^2}
+-f\left(x_i,y_i,\frac{y_{i+1}-y_{i-1}}{2h}\right),
+\]
+calcula las derivadas parciales de $F_i$ respecto de $y_{i-1}$, $y_i$ e $y_{i+1}$.
+\textbf{Solución orientativa.} Si $w_i=(y_{i+1}-y_{i-1})/(2h)$, entonces
+\[
+\frac{\partial F_i}{\partial y_{i-1}}=\frac{1}{h^2}+\frac{1}{2h}f_{y'},
+\quad
+\frac{\partial F_i}{\partial y_i}=-\frac{2}{h^2}-f_y,
+\quad
+\frac{\partial F_i}{\partial y_{i+1}}=\frac{1}{h^2}-\frac{1}{2h}f_{y'}.
+\]
+\end{ejercicio}
+
+\begin{puente}
+Funciones a implementar: \texttt{diferencias\_lineales}, \texttt{crout\_tridiagonal}, \texttt{diferencias\_no\_lineales\_newton}. Deben separar la construcción de matrices del método de resolución.
+\end{puente}
+
+% =========================================================
+\chapter{Introducción a las ecuaciones en derivadas parciales}
+
+\begin{objetivos}
+\begin{itemize}
+  \item Definir EDPs de primer y segundo orden.
+  \item Clasificar EDPs lineales de segundo orden.
+  \item Introducir mallas espacio-temporales y esquemas en diferencias.
+  \item Formalizar consistencia, estabilidad, convergencia y error de redondeo.
+\end{itemize}
+\end{objetivos}
+
+\section{EDPs de primer orden}
+
+Una EDP de primer orden en $N$ variables independientes tiene forma
+\[
+F(x_1,\ldots,x_N,u,u_{x_1},\ldots,u_{x_N})=0.
+\]
+Por ejemplo,
+\[
+2x u_x-y=2u_y-u
+\]
+es una EDP de primer orden para $u(x,y)$.
+
+\section{EDPs de segundo orden}
+
+En dos variables, una EDP de segundo orden general es
+\[
+F(x,y,u,u_x,u_y,u_{xx},u_{xy},u_{yy})=0.
+\]
+Las EDPs que aparecen en este módulo se agrupan en:
+\begin{itemize}
+  \item ecuaciones de calor o difusión: parabólicas;
+  \item ecuaciones de ondas: hiperbólicas;
+  \item ecuaciones de Laplace, Poisson y Helmholtz: elípticas.
+\end{itemize}
+
+\section{Discretización de dominios}
+
+En un intervalo espacial $[a,b]$ y un intervalo temporal $[0,T]$ se usan nodos
+\[
+ x_i=a+ih,
+ \quad i=0,\ldots,n_x,
+ \qquad
+ t_j=jk,
+ \quad j=0,\ldots,n_t.
+\]
+La solución discreta se representa por $u_{i,j}\approx u(x_i,t_j)$.
+
+\section{Esquemas explícitos e implícitos}
+
+Un esquema es \textbf{explícito} si $u^{j+1}$ puede calcularse directamente a partir de valores conocidos. Es \textbf{implícito} si los valores de un nuevo nivel aparecen acoplados y hay que resolver un sistema.
+
+\begin{resumen}
+\begin{tabular}{p{0.28\textwidth}p{0.58\textwidth}}
+\toprule
+Tipo & Rasgos principales \\
+\midrule
+Explícito & Fácil de programar, barato por paso, estabilidad condicionada. \\
+Implícito & Requiere sistemas lineales/no lineales, más estable, mayor coste por paso. \\
+\bottomrule
+\end{tabular}
+\end{resumen}
+
+\section{Lax-Friedrichs para advección}
+
+Para la ecuación de transporte
+\[
+ u_t+a u_x=0,
+\]
+un esquema clásico es Lax-Friedrichs:
+\[
+ u_i^{j+1}=\frac{1}{2}(u_{i+1}^j+u_{i-1}^j)
+ -\frac{\lambda}{2}(u_{i+1}^j-u_{i-1}^j),
+ \qquad \lambda=\frac{ak}{h}.
+\]
+El término medio $\tfrac12(u_{i+1}^j+u_{i-1}^j)$ introduce difusión numérica. Bajo el criterio de Von Neumann, la condición típica de estabilidad es
+\[
+ \abs{\lambda}\le 1.
+\]
+
+\section{Errores de discretización y redondeo}
+
+Si $U_{i,j}=U(x_i,t_j)$ es la solución exacta y $u_{i,j}$ la solución exacta del esquema discreto, el error de discretización es
+\[
+ e_{i,j}=U_{i,j}-u_{i,j}.
+\]
+Si $u^*_{i,j}$ es la solución calculada por ordenador, el error de redondeo es
+\[
+ r_{i,j}=u_{i,j}-u^*_{i,j}.
+\]
+El error total es
+\[
+ U_{i,j}-u^*_{i,j}=e_{i,j}+r_{i,j}.
+\]
+
+\section{Ejercicios de consolidación}
+
+\begin{ejercicio}[Lax-Friedrichs y consistencia]
+Calcula el error local del esquema de Lax-Friedrichs para $u_t+a u_x=0$ mediante Taylor.
+\textbf{Solución orientativa.} Sustituye $U$ exacta en el esquema. Aparecen términos de orden $k$, $h^2$ y un término artificial asociado al promedio espacial. La consistencia se mantiene si $h^2/k\to0$, condición compatible con $k=\order{h}$.
+\end{ejercicio}
+
+\begin{ejercicio}[estabilidad]
+Para $a=5$, $h=0.1$ y $k=0.01$, decide si Lax-Friedrichs es estable.
+\textbf{Solución orientativa.} Se calcula $\lambda=ak/h=5(0.01)/0.1=0.5$. Como $\abs{\lambda}\le1$, satisface la condición CFL.
+\end{ejercicio}
+
+\begin{ejercicio}[diferencia central]
+Demuestra que
+\[
+ \frac{u(x+h,t)-u(x-h,t)}{2h}
+\]
+aproxima $u_x(x,t)$ con orden dos.
+\textbf{Solución orientativa.} Expande $u(x+h,t)$ y $u(x-h,t)$ alrededor de $(x,t)$. Al restar, se cancelan los términos pares y el primer término de error es proporcional a $h^2u_{xxx}$.
+\end{ejercicio}
+
+\begin{puente}
+Funciones a implementar: generadores de malla, evaluadores de diferencias, esquemas para advección y utilidades de análisis CFL. El módulo de EDPs debe compartir una estructura común para condiciones iniciales y de frontera.
+\end{puente}
+
+% =========================================================
+\chapter{EDPs parabólicas I: método explícito para la ecuación del calor}
+
+\begin{objetivos}
+\begin{itemize}
+  \item Discretizar la ecuación del calor en una dimensión.
+  \item Deducir el método explícito con condiciones de Dirichlet.
+  \item Analizar la condición de estabilidad $\lambda\le1/2$.
+  \item Adaptar el esquema a condiciones naturales o mixtas.
+\end{itemize}
+\end{objetivos}
+
+\section{Modelo clásico}
+
+La ecuación homogénea del calor en una varilla de longitud $L$ es
+\[
+ u_t-\alpha^2u_{xx}=0,
+ \qquad 0\le x\le L,
+ \quad t\ge0,
+\]
+con condición inicial
+\[
+ u(x,0)=f(x),
+\]
+y condiciones de contorno, por ejemplo Dirichlet:
+\[
+ u(0,t)=h_1(t),
+ \qquad u(L,t)=h_2(t).
+\]
+
+\section{Deducción del método explícito}
+
+Usamos diferencia progresiva en el tiempo y central en el espacio:
+\[
+ \frac{u_{i,j+1}-u_{i,j}}{k}
+ =\alpha^2\frac{u_{i+1,j}-2u_{i,j}+u_{i-1,j}}{h^2}.
+\]
+Definimos
+\[
+ \lambda=\frac{k\alpha^2}{h^2}.
+\]
+Entonces
+\[
+ u_{i,j+1}=(1-2\lambda)u_{i,j}
+ +\lambda(u_{i+1,j}+u_{i-1,j}).
+\]
+
+\section{Inicialización y condiciones de contorno}
+
+La matriz de solución tiene tamaño $(n_x+1)\times(n_t+1)$. La primera columna se rellena con la condición inicial y las filas de frontera con las condiciones de contorno:
+\[
+ u_{i,0}=f(x_i),
+ \qquad u_{0,j}=h_1(t_j),
+ \qquad u_{n_x,j}=h_2(t_j).
+\]
+Después se avanza en $j$.
+
+\section{Estabilidad}
+
+Si $0\le\lambda\le1/2$, todos los coeficientes de la recurrencia son no negativos y suman uno. Esto permite controlar la propagación de errores y conduce a estabilidad. El método tiene error global de orden
+\[
+ \order{k+h^2}.
+\]
+
+\begin{advertencia}
+Disminuir $h$ obliga a disminuir $k$ como $h^2$ si se quiere mantener $\lambda\le1/2$. Esto puede hacer que el método explícito sea muy costoso para mallas espaciales finas.
+\end{advertencia}
+
+\section{Condiciones naturales o mixtas}
+
+Si una condición es, por ejemplo,
+\[
+ u_x(0,t)=\gamma(t),
+\]
+se puede aproximar con
+\[
+ \frac{u_{1,j}-u_{0,j}}{h}=\gamma(t_j)
+\]
+o con una fórmula de mayor orden. Esto permite expresar un valor de frontera en términos de otro y modificar la primera ecuación interior.
+
+\section{Ejercicios de consolidación}
+
+\begin{ejercicio}[forma matricial]
+Escribe el método explícito con condiciones Dirichlet homogéneas en forma
+\[
+ U^{j+1}=A U^j.
+\]
+\textbf{Solución orientativa.} $U^j=(u_{1,j},\ldots,u_{n_x-1,j})^T$ y $A$ es tridiagonal con diagonal principal $1-2\lambda$ y diagonales adyacentes $\lambda$.
+\end{ejercicio}
+
+\begin{ejercicio}[estabilidad]
+Para $\alpha^2=5$, $h=0.1$ y $k=0.01$, decide si el método explícito para calor es estable.
+\textbf{Solución orientativa.} $\lambda=k\alpha^2/h^2=0.01\cdot5/0.01=5$. Como $5>1/2$, el método explícito no satisface la condición de estabilidad.
+\end{ejercicio}
+
+\begin{ejercicio}[modelo con convección y reacción]
+Plantea un esquema explícito para
+\[
+ u_t=u_{xx}+x u_x+u,
+ \quad 0<x<1,
+ \quad t>0,
+\]
+con $u(0,t)=2t$, $u(1,t)=t^2/2$ y $u(x,0)=\sen x+\cos x$.
+\textbf{Solución orientativa.} Usa central para $u_{xx}$ y, si se desea orden dos, central para $u_x$:
+\[
+ u_{i,j+1}=u_{i,j}+k\left[
+ \frac{u_{i+1,j}-2u_{i,j}+u_{i-1,j}}{h^2}
+ +x_i\frac{u_{i+1,j}-u_{i-1,j}}{2h}
+ +u_{i,j}\right].
+\]
+\end{ejercicio}
+
+\begin{puente}
+Funciones a implementar: \texttt{calor\_explicito\_dirichlet}, \texttt{calor\_explicito\_mixto}, utilidades para comprobar $\lambda$ y para representar superficies $u(x,t)$.
+\end{puente}
+
+% =========================================================
+\chapter{EDPs parabólicas II: métodos implícitos y Crank-Nicolson}
+
+\begin{objetivos}
+\begin{itemize}
+  \item Deducir el método implícito para la ecuación del calor.
+  \item Deducir el método de Crank-Nicolson.
+  \item Comparar estabilidad y orden de convergencia.
+  \item Adaptar los sistemas a condiciones naturales o mixtas.
+\end{itemize}
+\end{objetivos}
+
+\section{Método implícito de Euler}
+
+Aproximamos $u_t$ con una diferencia regresiva y $u_{xx}$ en el nivel nuevo:
+\[
+ \frac{u_{i,j}-u_{i,j-1}}{k}
+ =\alpha^2\frac{u_{i+1,j}-2u_{i,j}+u_{i-1,j}}{h^2}.
+\]
+Con $\lambda=k\alpha^2/h^2$:
+\[
+ -\lambda u_{i-1,j}+(1+2\lambda)u_{i,j}-\lambda u_{i+1,j}=u_{i,j-1}.
+\]
+Para cada $j$ se resuelve un sistema tridiagonal.
+
+\section{Propiedades}
+
+El método implícito tiene error global
+\[
+ \order{k+h^2}
+\]
+y es incondicionalmente estable para la ecuación del calor lineal clásica. Esto significa que no existe una restricción de estabilidad análoga a $\lambda\le1/2$, aunque pasos grandes siguen reduciendo precisión.
+
+\section{Crank-Nicolson}
+
+Crank-Nicolson promedia la aproximación espacial en los niveles $j$ y $j+1$:
+\[
+\frac{u_{i,j+1}-u_{i,j}}{k}
+=\frac{\alpha^2}{2}\left[
+\frac{u_{i+1,j}-2u_{i,j}+u_{i-1,j}}{h^2}
++
+\frac{u_{i+1,j+1}-2u_{i,j+1}+u_{i-1,j+1}}{h^2}
+\right].
+\]
+Reordenando:
+\[
+(1+\lambda)u_{i,j+1}-\frac{\lambda}{2}(u_{i+1,j+1}+u_{i-1,j+1})
+=(1-\lambda)u_{i,j}+\frac{\lambda}{2}(u_{i+1,j}+u_{i-1,j}).
+\]
+El error global es
+\[
+ \order{k^2+h^2}.
+\]
+
+\section{Matriz de los sistemas}
+
+Para Euler implícito, la matriz $A$ tiene diagonal $1+2\lambda$ y diagonales adyacentes $-\lambda$. Para Crank-Nicolson, la matriz del lado izquierdo tiene diagonal $1+\lambda$ y diagonales $-\lambda/2$; el lado derecho se forma con otra matriz tridiagonal.
+
+\begin{algoritmo}
+\begin{lstlisting}
+Entrada: alpha, f, h1, h2, L, nx, T, nt, metodo
+1. Construir mallas x y t.
+2. Inicializar U(:,1)=f(x), U(1,:)=h1(t), U(end,:)=h2(t).
+3. Construir diagonales de la matriz A.
+4. Para cada nivel temporal:
+   a. construir el vector d con U en el nivel anterior y condiciones de frontera;
+   b. resolver A z = d con Crout;
+   c. insertar z en la columna nueva.
+\end{lstlisting}
+\end{algoritmo}
+
+\section{Ejercicios de consolidación}
+
+\begin{ejercicio}[Crank-Nicolson por trapecios]
+Deduce Crank-Nicolson integrando
+\[
+ u_t=\alpha^2u_{xx}
+\]
+entre $t_j$ y $t_{j+1}$ y aplicando la regla del trapecio al término $u_{xx}$.
+\textbf{Solución orientativa.} Integra en tiempo:
+\[
+u(x_i,t_{j+1})-u(x_i,t_j)=\alpha^2\int_{t_j}^{t_{j+1}}u_{xx}(x_i,t)\,dt.
+\]
+Aproxima la integral por $k[u_{xx}(t_j)+u_{xx}(t_{j+1})]/2$ y sustituye cada $u_{xx}$ por diferencias centrales.
+\end{ejercicio}
+
+\begin{ejercicio}[invertibilidad]
+Justifica que la matriz del método implícito es invertible.
+\textbf{Solución orientativa.} La matriz tridiagonal tiene diagonal $1+2\lambda$ y suma de valores absolutos fuera de la diagonal $2\lambda$. Como $1+2\lambda>2\lambda$, es estrictamente diagonal dominante y por tanto no singular.
+\end{ejercicio}
+
+\begin{ejercicio}[comparación de métodos]
+Para $u_t=u_{xx}$ en $[0,1]$, con $u(x,0)=\sen(\pi x)$ y fronteras nulas, compara explícito, implícito y Crank-Nicolson con pasos grandes. Indica qué método puede fallar por estabilidad.
+\textbf{Solución orientativa.} El explícito requiere $k/h^2\le1/2$. Euler implícito y Crank-Nicolson son incondicionalmente estables, aunque la precisión dependerá del tamaño de los pasos.
+\end{ejercicio}
+
+\begin{puente}
+Funciones a implementar: \texttt{calor\_implicito}, \texttt{calor\_crank\_nicolson}. Conviene crear un solucionador tridiagonal común para evitar duplicidad.
+\end{puente}
+
+% =========================================================
+\chapter{EDPs hiperbólicas: ecuación de ondas}
+
+\begin{objetivos}
+\begin{itemize}
+  \item Formular la ecuación de ondas con condiciones iniciales y de frontera.
+  \item Deducir esquemas explícitos e implícitos.
+  \item Construir el primer nivel temporal a partir de $u_t(x,0)$.
+  \item Analizar la estabilidad por Von Neumann.
+\end{itemize}
+\end{objetivos}
+
+\section{Modelo clásico}
+
+La ecuación de ondas unidimensional es
+\[
+ u_{tt}-\alpha^2u_{xx}=0,
+ \qquad 0\le x\le L,
+ \quad t\ge0,
+\]
+con condiciones
+\[
+ u(x,0)=f(x),
+ \qquad u_t(x,0)=g(x),
+\]
+y condiciones de contorno, por ejemplo
+\[
+ u(0,t)=h_1(t),
+ \qquad u(L,t)=h_2(t).
+\]
+
+\section{Método explícito}
+
+Usamos diferencias centrales en tiempo y espacio:
+\[
+\frac{u_{i,j+1}-2u_{i,j}+u_{i,j-1}}{k^2}
+=\alpha^2\frac{u_{i+1,j}-2u_{i,j}+u_{i-1,j}}{h^2}.
+\]
+Con
+\[
+ \lambda=\frac{\alpha k}{h},
+\]
+se obtiene
+\[
+ u_{i,j+1}=2(1-\lambda^2)u_{i,j}
+ +\lambda^2(u_{i+1,j}+u_{i-1,j})-u_{i,j-1}.
+\]
+
+\section{Cálculo del primer nivel temporal}
+
+La recurrencia necesita $U^0$ y $U^1$. El nivel $U^0$ viene de $f(x)$. Para $U^1$ puede usarse
+\[
+ u_{i,1}=f(x_i)+k g(x_i)
+\]
+con orden temporal uno, o la aproximación de orden dos
+\[
+ u_{i,1}=(1-\lambda^2)f(x_i)+\frac{\lambda^2}{2}\bigl(f(x_{i+1})+f(x_{i-1})\bigr)+k g(x_i).
+\]
+
+\section{Estabilidad}
+
+El análisis de Von Neumann para el esquema explícito lleva a la condición
+\[
+ \lambda\le1.
+\]
+El método tiene orden $\order{k^2+h^2}$ si el primer nivel se calcula con la fórmula de segundo orden.
+
+\section{Método implícito}
+
+Una alternativa implícita evalúa el término espacial en el nivel nuevo o combina niveles. En general conduce a un sistema tridiagonal por cada paso temporal. Su ventaja es una mayor robustez; su coste es resolver sistemas lineales.
+
+\section{Ejercicios de consolidación}
+
+\begin{ejercicio}[estabilidad de una malla]
+Para
+\[
+ u_{tt}-4u_{xx}=0,
+ \quad 0\le x\le1,
+\]
+con $h=0.1$, decide si son estables $k=0.05$ y $k=0.1$.
+\textbf{Solución orientativa.} Aquí $\alpha=2$. Para $k=0.05$, $\lambda=2(0.05)/0.1=1$, estable límite. Para $k=0.1$, $\lambda=2$, no estable.
+\end{ejercicio}
+
+\begin{ejercicio}[primer nivel temporal]
+Si $u(x,0)=\sen(\pi x)$ y $u_t(x,0)=0$, escribe $u_{i,1}$ con la fórmula de segundo orden.
+\textbf{Solución orientativa.} Sustituye $f_i=\sen(\pi x_i)$ y $g_i=0$:
+\[
+ u_{i,1}=(1-\lambda^2)f_i+\frac{\lambda^2}{2}(f_{i+1}+f_{i-1}).
+\]
+\end{ejercicio}
+
+\begin{ejercicio}[cuerda con término elástico]
+Para
+\[
+ u_{xx}-u=u_{tt},
+\]
+plantea un esquema explícito de segundo orden.
+\textbf{Solución orientativa.} De
+\[
+ u_{tt}=u_{xx}-u
+\]
+se obtiene
+\[
+ u_{i,j+1}=2u_{i,j}-u_{i,j-1}+k^2\left(\frac{u_{i+1,j}-2u_{i,j}+u_{i-1,j}}{h^2}-u_{i,j}\right).
+\]
+\end{ejercicio}
+
+\begin{puente}
+Funciones a implementar: \texttt{ondas\_explicito}, \texttt{ondas\_implicito}, y una utilidad para calcular el primer nivel con orden uno u orden dos.
+\end{puente}
+
+% =========================================================
+\chapter{EDPs elípticas y métodos iterativos}
+
+\begin{objetivos}
+\begin{itemize}
+  \item Relacionar problemas elípticos con sistemas lineales grandes y dispersos.
+  \item Revisar Jacobi, Gauss-Seidel y SOR.
+  \item Discretizar Poisson y Helmholtz en dominios rectangulares.
+  \item Reconocer criterios de parada y convergencia.
+\end{itemize}
+\end{objetivos}
+
+\section{Problemas elípticos}
+
+El problema de Poisson en un rectángulo $R=(a,b)\times(c,d)$ es
+\[
+ u_{xx}+u_{yy}=f(x,y),
+ \qquad (x,y)\in R,
+\]
+con condición de frontera
+\[
+ u(x,y)=g(x,y),
+ \qquad (x,y)\in\partial R.
+\]
+Al no depender del tiempo, no hay condición inicial.
+
+\section{Stencil de cinco puntos}
+
+En una malla uniforme con $h_x=h_y=h$:
+\[
+\frac{u_{i+1,j}-2u_{i,j}+u_{i-1,j}}{h^2}
++
+\frac{u_{i,j+1}-2u_{i,j}+u_{i,j-1}}{h^2}
+=f_{i,j}.
+\]
+Equivalente a
+\[
+ -u_{i-1,j}-u_{i+1,j}+4u_{i,j}-u_{i,j-1}-u_{i,j+1}=-h^2f_{i,j}.
+\]
+Esto genera un sistema lineal grande y disperso.
+
+\section{Métodos iterativos estacionarios}
+
+Para $Ax=b$, se descompone
+\[
+ A=L+D+U,
+\]
+donde $D$ es diagonal, $L$ estrictamente triangular inferior y $U$ estrictamente triangular superior.
+
+\subsection{Jacobi}
+
+\[
+ x^{(m+1)}=-D^{-1}(L+U)x^{(m)}+D^{-1}b.
+\]
+Componente a componente:
+\[
+ x_i^{(m+1)}=\frac{1}{a_{ii}}
+ \left(b_i-\sum_{j\ne i}a_{ij}x_j^{(m)}\right).
+\]
+
+\subsection{Gauss-Seidel}
+
+\[
+ x^{(m+1)}=-(D+L)^{-1}Ux^{(m)}+(D+L)^{-1}b.
+\]
+Usa inmediatamente las componentes nuevas ya calculadas.
+
+\subsection{SOR}
+
+El método de sobrerrelajación introduce $\omega$:
+\[
+ x_i^{(m+1)}=(1-\omega)x_i^{(m)}
+ +\frac{\omega}{a_{ii}}
+ \left(b_i-\sum_{j<i}a_{ij}x_j^{(m+1)}-\sum_{j>i}a_{ij}x_j^{(m)}\right).
+\]
+Para $\omega=1$ se recupera Gauss-Seidel.
+
+\section{Criterios de convergencia y parada}
+
+Un método estacionario $x^{(m+1)}=Hx^{(m)}+q$ converge si y solo si
+\[
+ \rho(H)<1.
+\]
+En la práctica se usa un criterio de parada como
+\[
+ \frac{\norm{x^{(m+1)}-x^{(m)}}}{\norm{x^{(m+1)}}}<\text{tol}
+ \quad\text{o}\quad
+ \frac{\norm{b-Ax^{(m)}}}{\norm{b}}<\text{tol}.
+\]
+
+\begin{advertencia}
+El residuo solo es un buen indicador del error si la matriz no está mal condicionada. En sistemas muy mal condicionados, residuo pequeño no garantiza error relativo pequeño.
+\end{advertencia}
+
+\section{Ejercicios de consolidación}
+
+\begin{ejercicio}[Jacobi y Gauss-Seidel]
+Aplica tres iteraciones de Jacobi y Gauss-Seidel al sistema
+\[
+\begin{pmatrix}4&1\\-1&3\end{pmatrix}
+\begin{pmatrix}x\\y\end{pmatrix}
+=
+\begin{pmatrix}5\\2\end{pmatrix}
+\]
+partiendo de $(0,0)^T$.
+\textbf{Solución orientativa.} El sistema equivalente es
+\[
+ x=\frac{5-y}{4},
+ \qquad y=\frac{2+x}{3}.
+\]
+Jacobi usa siempre los valores de la iteración anterior; Gauss-Seidel usa el $x$ recién actualizado para calcular $y$.
+\end{ejercicio}
+
+\begin{ejercicio}[Poisson en una malla pequeña]
+Plantea el sistema para $u_{xx}+u_{yy}=f(x,y)$ en $[0,1]^2$ con condiciones Dirichlet, usando $n_x=n_y=3$ subintervalos.
+\textbf{Solución orientativa.} Hay $(3-1)^2=4$ incógnitas interiores. Cada ecuación usa el stencil de cinco puntos; los valores de frontera pasan al lado derecho.
+\end{ejercicio}
+
+\begin{ejercicio}[convergencia por dominancia diagonal]
+Demuestra que si $A$ es estrictamente diagonal dominante por filas, Jacobi converge.
+\textbf{Solución orientativa.} La matriz de iteración de Jacobi es $H_J=-D^{-1}(L+U)$. La norma infinito cumple
+\[
+\norm{H_J}_\infty=\max_i\sum_{j\ne i}\abs{a_{ij}/a_{ii}}<1,
+\]
+lo que implica convergencia.
+\end{ejercicio}
+
+\begin{puente}
+Funciones a implementar: \texttt{jacobi}, \texttt{gauss\_seidel}, \texttt{sor}, \texttt{poisson\_5p}, \texttt{helmholtz\_5p}. Es importante usar matrices dispersas en Python y MATLAB.
+\end{puente}
+
+% =========================================================
+\chapter{Elementos finitos I: Rayleigh-Ritz en una dimensión}
+
+\begin{objetivos}
+\begin{itemize}
+  \item Reformular problemas de frontera como problemas variacionales.
+  \item Construir aproximaciones mediante funciones base lineales a trozos.
+  \item Deducir la matriz de rigidez y el vector de cargas.
+  \item Comparar Rayleigh-Ritz con diferencias finitas.
+\end{itemize}
+\end{objetivos}
+
+\section{Problema modelo}
+
+Consideremos
+\[
+ -\frac{d}{dx}\left(p(x)y'(x)\right)+q(x)y(x)=f(x),
+ \qquad 0\le x\le1,
+ \qquad y(0)=y(1)=0.
+\]
+Bajo condiciones adecuadas, su solución minimiza el funcional
+\[
+ I(v)=\int_0^1\left[p(x)(v'(x))^2+q(x)v(x)^2-2f(x)v(x)\right]\,dx
+\]
+en el espacio de funciones admisibles que satisfacen las condiciones de contorno.
+
+\section{Aproximación de Rayleigh-Ritz}
+
+Se elige un subespacio finito generado por funciones base $\phi_1,\ldots,\phi_n$. La aproximación tiene forma
+\[
+ \Phi(x)=\sum_{j=1}^n c_j\phi_j(x).
+\]
+La condición de mínimo da el sistema
+\[
+ \sum_{i=1}^n a_{ji}c_i=b_j,
+ \qquad j=1,\ldots,n,
+\]
+con
+\[
+ a_{ji}=\int_0^1\left[p(x)\phi_i'(x)\phi_j'(x)+q(x)\phi_i(x)\phi_j(x)\right]dx,
+\]
+\[
+ b_j=\int_0^1 f(x)\phi_j(x)\,dx.
+\]
+
+\section{Funciones sombrero}
+
+En una partición
+\[
+0=x_0<x_1<\cdots<x_n<x_{n+1}=1,
+\]
+las funciones base lineales a trozos son
+\[
+\phi_i(x)=
+\begin{cases}
+0, & x\le x_{i-1},\\
+\dfrac{x-x_{i-1}}{h_{i-1}}, & x_{i-1}\le x\le x_i,\\
+\dfrac{x_{i+1}-x}{h_i}, & x_i\le x\le x_{i+1},\\
+0, & x\ge x_{i+1}.
+\end{cases}
+\]
+Como cada función solo es no nula localmente, la matriz $A$ es tridiagonal.
+
+\section{Elementos no lineales}
+
+También pueden utilizarse funciones base cúbicas o splines. En una dimensión, las funciones cúbicas proporcionan mayor suavidad y pueden alcanzar orden de aproximación superior, a costa de matrices con mayor ancho de banda y mayor complejidad de ensamblaje.
+
+\section{Ejercicios de consolidación}
+
+\begin{ejercicio}[sistema con funciones sombrero]
+Para
+\[
+ -y''+\pi^2 y=2\pi^2\sen(\pi x),
+ \qquad y(0)=y(1)=0,
+\]
+usa funciones lineales en una malla uniforme con $h=1/4$. Escribe la forma de la matriz.
+\textbf{Solución orientativa.} Para $p=1$ y $q=\pi^2$, la diagonal principal es
+\[
+ a_{ii}=\frac{2}{h}+\frac{2h\pi^2}{3},
+\]
+y las adyacentes
+\[
+ a_{i,i+1}=a_{i+1,i}=-\frac{1}{h}+\frac{h\pi^2}{6}.
+\]
+El vector $b$ se obtiene integrando $2\pi^2\sen(\pi x)\phi_i(x)$.
+\end{ejercicio}
+
+\begin{ejercicio}[error nodal]
+Aproxima mediante Rayleigh-Ritz lineal el problema
+\[
+ -\frac{d}{dx}(x y')+4y=4x^2-8x+1,
+ \quad 0\le x\le1,
+ \quad y(0)=y(1)=0,
+\]
+con 20 subintervalos. Compara con $y(x)=x^2-x$.
+\textbf{Solución orientativa.} Construye $A$ con integrales elementales de $p(x)=x$ y $q(x)=4$, resuelve $Ac=b$ y calcula $\max_i\abs{c_i-(x_i^2-x_i)}$ en los nodos interiores.
+\end{ejercicio}
+
+\begin{ejercicio}[cambio de intervalo]
+Transforma un problema en $[a,b]$ al intervalo $[0,1]$ mediante
+\[
+ w=\frac{x-a}{b-a}.
+\]
+\textbf{Solución orientativa.} Si $z(w)=y(a+(b-a)w)$, entonces
+\[
+\frac{dy}{dx}=\frac{1}{b-a}\frac{dz}{dw},
+\]
+y las integrales se transforman con $dx=(b-a)dw$.
+\end{ejercicio}
+
+\begin{puente}
+Funciones a implementar: \texttt{rayleigh\_ritz\_lineal}, \texttt{ensamblar\_1d}, \texttt{cuadratura\_elemento\_1d}. El diseño debe permitir cambiar la regla de cuadratura.
+\end{puente}
+
+% =========================================================
+\chapter{Elementos finitos II: formulación multidimensional}
+
+\begin{objetivos}
+\begin{itemize}
+  \item Generalizar el enfoque variacional a dominios bidimensionales.
+  \item Describir triangulación, funciones base piramidales y matriz de rigidez local.
+  \item Explicar el ensamblaje de matrices locales en una matriz global.
+  \item Relacionar elementos finitos con la PDE Toolbox de MATLAB.
+\end{itemize}
+\end{objetivos}
+
+\section{Problema modelo bidimensional}
+
+Consideremos
+\[
+\frac{\partial}{\partial x}\left(p(x,y)u_x\right)
++
+\frac{\partial}{\partial y}\left(q(x,y)u_y\right)
++r(x,y)u=f(x,y),
+\qquad (x,y)\in\Omega.
+\]
+La frontera puede dividirse en $S_1\cup S_2$, con condición esencial
+\[
+ u=g\quad\text{en }S_1
+\]
+y condición natural/Robin
+\[
+ p u_x n_x+q u_y n_y+g_1u=g_2
+ \quad\text{en }S_2.
+\]
+
+\section{Funcional variacional}
+
+Una forma típica del funcional es
+\[
+I(v)=\iint_\Omega\left[
+\frac12\left(p v_x^2+q v_y^2-r v^2\right)+f v
+\right]dxdy
++
+\int_{S_2}\left[-g_2v+\frac12g_1v^2\right]dS,
+\]
+con $v=g$ en $S_1$.
+
+\section{Triangulación y funciones piramidales}
+
+Se aproxima el dominio por una triangulación $W$ formada por triángulos $T_e$. En cada triángulo se usan funciones lineales
+\[
+ \phi(x,y)=a+bx+cy.
+\]
+Para un triángulo con vértices $(x_1,y_1)$, $(x_2,y_2)$, $(x_3,y_3)$, la función base local $\phi_j$ vale $1$ en el vértice $j$ y $0$ en los otros dos.
+
+Los coeficientes se obtienen resolviendo
+\[
+\begin{pmatrix}
+1&x_1&y_1\\
+1&x_2&y_2\\
+1&x_3&y_3
+\end{pmatrix}
+\begin{pmatrix}a_j\\b_j\\c_j\end{pmatrix}
+=e_j.
+\]
+
+\section{Matriz de rigidez local}
+
+Para un problema tipo Poisson, una matriz local tiene entradas
+\[
+ a_{ij}^{(e)}=\iint_{T_e}\nabla\phi_i\cdot\nabla\phi_j\,dxdy.
+\]
+Como $\nabla\phi_i$ es constante dentro de un triángulo lineal,
+\[
+ a_{ij}^{(e)}=\abs{T_e}\,\nabla\phi_i\cdot\nabla\phi_j.
+\]
+El vector de cargas puede aproximarse con cuadratura, por ejemplo evaluando en vértices o en el baricentro.
+
+\section{Ensamblaje}
+
+El ensamblaje consiste en sumar cada matriz local en las posiciones de la matriz global correspondientes a los nodos globales del triángulo. Después se incorporan las condiciones de contorno esenciales modificando filas, columnas o el vector derecho.
+
+\begin{algoritmo}
+\begin{lstlisting}
+Entrada: nodos, triangulos, coeficientes, f, condiciones de contorno
+1. Inicializar matriz global A y vector b.
+2. Para cada triangulo T:
+   a. calcular area y gradientes de funciones base locales;
+   b. construir matriz local Ke y vector local fe;
+   c. ensamblar Ke y fe en A y b.
+3. Aplicar condiciones de contorno.
+4. Resolver A c = b.
+Salida: coeficientes nodales c.
+\end{lstlisting}
+\end{algoritmo}
+
+\section{Relación con diferencias finitas}
+
+En dominios rectangulares y mallas regulares, los elementos finitos lineales pueden producir ecuaciones locales equivalentes al stencil de cinco puntos para ciertos problemas. La ventaja de elementos finitos aparece en geometrías complejas, mallas no estructuradas y condiciones de frontera generales.
+
+\section{PDE Toolbox}
+
+La PDE Toolbox automatiza varios pasos: definición de geometría, mallado, condiciones de contorno, ensamblaje, resolución y visualización. En la librería propia, no se busca reemplazarla, sino reproducir versiones educativas de los algoritmos básicos para comprender el proceso completo.
+
+\section{Ejercicios de consolidación}
+
+\begin{ejercicio}[funciones locales]
+Dado el triángulo de vértices $(0,0)$, $(1,0)$ y $(0,1)$, calcula las tres funciones base lineales.
+\textbf{Solución orientativa.} Las funciones son
+\[
+ \phi_1=1-x-y,
+ \qquad \phi_2=x,
+ \qquad \phi_3=y.
+\]
+Cada una vale $1$ en su vértice y $0$ en los demás.
+\end{ejercicio}
+
+\begin{ejercicio}[matriz local de Poisson]
+Para el triángulo anterior, calcula la matriz local de Poisson.
+\textbf{Solución orientativa.} El área es $1/2$ y
+\[
+\nabla\phi_1=(-1,-1),
+\quad \nabla\phi_2=(1,0),
+\quad \nabla\phi_3=(0,1).
+\]
+Por tanto
+\[
+K=\frac12
+\begin{pmatrix}
+2&-1&-1\\
+-1&1&0\\
+-1&0&1
+\end{pmatrix}.
+\]
+\end{ejercicio}
+
+\begin{ejercicio}[ensamblaje]
+Explica cómo se ensamblan dos triángulos que comparten una arista.
+\textbf{Solución orientativa.} Cada triángulo aporta una matriz local. Los nodos compartidos tienen el mismo índice global, por lo que las contribuciones locales sobre esos grados de libertad se suman en las mismas entradas de la matriz global.
+\end{ejercicio}
+
+\begin{ejercicio}[condición Dirichlet]
+Describe una forma de imponer $u=g$ en un nodo de frontera.
+\textbf{Solución orientativa.} Se puede sustituir la fila correspondiente por una fila identidad, poner el término derecho igual a $g$ y ajustar el resto del sistema si se desea conservar simetría.
+\end{ejercicio}
+
+\begin{puente}
+Funciones a implementar: \texttt{triangulacion\_simple}, \texttt{basis\_triangulo}, \texttt{stiffness\_triangulo}, \texttt{ensamblar\_fem2d}, \texttt{aplicar\_dirichlet}. En Python se recomienda usar matrices dispersas de \texttt{scipy.sparse}.
+\end{puente}
+
+% =========================================================
+\chapter{Mapa de implementación para la iteración práctica}
+
+\begin{objetivos}
+\begin{itemize}
+  \item Traducir la teoría en una lista concreta de funciones MATLAB/Python.
+  \item Definir dependencias entre algoritmos.
+  \item Anticipar pruebas mínimas y ejemplos reproducibles.
+\end{itemize}
+\end{objetivos}
+
+\section{Estructura propuesta de la librería}
+
+\begin{longtable}{p{0.22\textwidth}p{0.35\textwidth}p{0.32\textwidth}}
+\toprule
+Carpeta & MATLAB & Python \\
+\midrule
+\texttt{tema02\_disparo} & \texttt{DisparoLineal.m}, \texttt{DisparoSecante.m}, \texttt{DisparoNewton.m} & \texttt{shooting.py} \\
+\texttt{tema03\_difinitas} & \texttt{DiFiLineal.m}, \texttt{DiFiNoLineal.m}, \texttt{Crout.m} & \texttt{finite\_differences\_bvp.py} \\
+\texttt{tema04\_edp} & \texttt{LaxFriedrichs.m}, utilidades de malla & \texttt{pde\_grids.py}, \texttt{advection.py} \\
+\texttt{tema05\_parabolicas} & \texttt{CalorExplicito.m} & \texttt{heat\_explicit.py} \\
+\texttt{tema06\_parabolicas} & \texttt{CalorImplicito.m}, \texttt{CrankNicolson.m} & \texttt{heat\_implicit.py} \\
+\texttt{tema07\_hiperbolicas} & \texttt{OndasExplicito.m}, \texttt{OndasImplicito.m} & \texttt{wave.py} \\
+\texttt{tema08\_elipticas} & \texttt{Jacobi.m}, \texttt{GaussSeidel.m}, \texttt{SOR.m}, \texttt{Poisson5p.m} & \texttt{iterative\_linear.py}, \texttt{elliptic.py} \\
+\texttt{tema09\_fem1d} & \texttt{RRlin.m}, \texttt{Ensamblar1D.m} & \texttt{fem1d.py} \\
+\texttt{tema10\_fem2d} & \texttt{FEM2D\_tri.m} & \texttt{fem2d.py} \\
+\bottomrule
+\end{longtable}
+
+\section{Pruebas mínimas recomendadas}
+
+\begin{enumerate}
+  \item \textbf{Disparo lineal}: usar un problema con solución exacta conocida y comprobar error decreciente al refinar $h$.
+  \item \textbf{Diferencias finitas}: comparar el sistema tridiagonal contra solución con operador de barra invertida.
+  \item \textbf{Calor explícito}: verificar que el código avisa si $\lambda>1/2$.
+  \item \textbf{Calor implícito y Crank-Nicolson}: resolver $u_t=u_{xx}$ con $u(x,0)=\sen(\pi x)$ y comparar con $e^{-\pi^2t}\sen(\pi x)$.
+  \item \textbf{Ondas}: resolver $u_{tt}=4u_{xx}$ con solución exacta $\sen(\pi x)\cos(2\pi t)$.
+  \item \textbf{Poisson}: usar una solución manufacturada $u(x,y)=\sen(\pi x)\sen(\pi y)$.
+  \item \textbf{FEM 1D}: comparar con Rayleigh-Ritz para un problema cuya solución exacta sea conocida.
+  \item \textbf{FEM 2D}: comprobar la matriz local del triángulo de referencia.
+\end{enumerate}
+
+\section{Criterios de calidad}
+
+Cada función debe devolver no solo la solución, sino también metadatos útiles:
+\begin{itemize}
+  \item mallas usadas;
+  \item número de iteraciones;
+  \item residuos o incrementos;
+  \item advertencias de estabilidad;
+  \item estimación de error si se proporciona solución exacta.
+\end{itemize}
+
+\begin{idea}
+La iteración práctica debe diferenciar entre \emph{núcleo algorítmico} y \emph{demos}. Las funciones del núcleo no deben dibujar por defecto; los scripts de demostración sí pueden generar gráficas y tablas.
+\end{idea}
+
+\backmatter
+\chapter*{Resumen final}
+\addcontentsline{toc}{chapter}{Resumen final}
+
+El módulo teórico de Métodos Numéricos II queda estructurado como una extensión natural de Métodos Numéricos I. Los métodos de disparo reutilizan integradores de PVI; las diferencias finitas convierten problemas de frontera y EDPs en sistemas algebraicos; los métodos explícitos e implícitos muestran el equilibrio entre coste y estabilidad; los problemas elípticos requieren técnicas iterativas y matrices dispersas; y los elementos finitos proporcionan una formulación variacional flexible para dominios unidimensionales y multidimensionales.
+
+La siguiente iteración debe convertir este mapa en una librería práctica con scripts MATLAB, traducción a Python, ejemplos reproducibles y pruebas básicas de validación.
+
+\end{document}

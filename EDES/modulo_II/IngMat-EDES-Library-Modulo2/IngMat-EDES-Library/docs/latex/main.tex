@@ -1,0 +1,48 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts,mathtools}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\geometry{margin=2.5cm}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,language=Python}
+\setlist[itemize]{topsep=2pt,itemsep=2pt}
+\setlist[enumerate]{topsep=2pt,itemsep=2pt}
+
+\title{Ecuaciones Diferenciales Estocásticas y Aplicaciones\\Resumen robusto por temas y guía de scripts Python}
+\author{IngMat Library}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section*{Cómo usar estos apuntes}
+Este documento resume los conceptos centrales de la asignatura y enlaza cada tema con un script Python reproducible en la carpeta \texttt{examples/}. La notación distingue entre ecuaciones diferenciales aleatorias (EDAs), donde la incertidumbre entra en parámetros, condiciones iniciales o coeficientes, y ecuaciones diferenciales estocásticas (EDEs), donde aparece ruido de tipo Wiener mediante diferenciales \(dW(t)\).
+
+\input{tema01_variables_aleatorias}
+\input{tema02_vectores_aleatorios}
+\input{tema03_procesos_estocasticos}
+\input{tema04_monte_carlo}
+\input{tema05_fundamentos_edas}
+\input{tema06_densidad_eda}
+\input{tema07_modelizacion_edas}
+\input{tema08_ito}
+\input{tema09_resolucion_edes_momentos}
+\input{tema10_vasicek}
+
+\begin{thebibliography}{9}
+\bibitem{soong1973} T. T. Soong. \textit{Random Differential Equations in Science and Engineering}. Academic Press, 1973.
+\bibitem{oksendal2004} B. K. Oksendal. \textit{Stochastic Differential Equations: An Introduction with Applications}. Springer, 2004.
+\bibitem{vasicek1977} O. Vasicek. An equilibrium characterization of the term structure. \textit{Journal of Financial Economics}, 5(2), 177--188, 1977.
+\bibitem{kloeden1992} P. E. Kloeden and E. Platen. \textit{Numerical Solution of Stochastic Differential Equations}. Springer, 1992.
+\end{thebibliography}
+
+\end{document}

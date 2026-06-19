@@ -1,0 +1,42 @@
+\section{Introducci\'on}
+
+El riesgo financiero se entiende como la posibilidad de que el valor de una posici\'on, cartera o balance se deteriore por cambios adversos en factores de mercado, de cr\'edito, de liquidez, de comportamiento o de modelo. En una formulaci\'on general, el valor de una posici\'on puede escribirse como
+\begin{equation}
+  V_t = f(t, Z_t),
+\end{equation}
+donde $Z_t$ es el vector de factores de riesgo: precios de acciones, tipos de inter\'es, tipos de cambio, volatilidades, spreads de cr\'edito, precios de materias primas u otros par\'ametros.
+
+El objetivo de la medici\'on de riesgos no es eliminar la incertidumbre, sino cuantificarla, controlarla y hacerla gestionable. Bajo esta idea, el m\'odulo conecta tres niveles:
+\begin{enumerate}
+  \item \textbf{Sensibilidad local}: mide cu\'anto cambia el valor ante un peque\~no movimiento del factor de riesgo. En opciones se expresa mediante griegas; en renta fija mediante duraci\'on, convexidad o BPV; y en ALM mediante gap, sensibilidad de margen o sensibilidad de valor.
+  \item \textbf{Distribuci\'on de p\'erdidas y ganancias}: transforma los movimientos posibles de mercado en un vector de $\PnL$ o de p\'erdidas $L=-\PnL$.
+  \item \textbf{Medida agregada}: resume el riesgo mediante estad\'isticos como VaR, Expected Shortfall, sensibilidad de NII, sensibilidad de EVE, LCR o NSFR.
+\end{enumerate}
+
+\subsection{Trading book frente a banking book}
+
+En el \textit{trading book} se incluyen posiciones negociables que se marcan a mercado de forma recurrente. Sus riesgos principales son riesgo de precio, riesgo de tipo de inter\'es, riesgo de divisa, riesgo de volatilidad y riesgo de spread. Las carteras de opciones se ubican normalmente en este entorno y requieren control diario de griegas, escenarios, VaR y stress.
+
+En el \textit{banking book} se incluyen activos y pasivos asociados al negocio bancario ordinario: pr\'estamos, dep\'ositos, emisiones, carteras ALCO y coberturas estructurales. En este caso el foco pasa del precio diario de mercado a la sensibilidad del margen, del valor econ\'omico del balance y de la capacidad de atender salidas de caja.
+
+\subsection{Mapa del m\'odulo}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.8cm, every node/.style={draw, rounded corners, align=center, minimum width=3.5cm, minimum height=0.9cm}]
+  \node (a) {Carteras de opciones\\Griegas y convexidad};
+  \node (b) [right of=a, xshift=4.2cm] {Value at Risk\\Hist\'orico, param\'etrico, MC};
+  \node (c) [right of=b, xshift=4.2cm] {Riesgo estructural\\IRRBB, liquidez, ALM};
+  \draw[->, thick] (a) -- (b);
+  \draw[->, thick] (b) -- (c);
+\end{tikzpicture}
+\caption{Secuencia conceptual del m\'odulo. Las opciones introducen no linealidad; el VaR agrega p\'erdidas potenciales; ALM y liquidez trasladan la medici\'on al balance.}
+\end{figure}
+
+\subsection{Convenci\'on de signos}
+
+En el documento se usa la siguiente convenci\'on:
+\begin{equation}
+  \PnL = V_{t+h} - V_t, \qquad L = -\PnL.
+\end{equation}
+Por tanto, una p\'erdida es positiva si $L>0$ y una ganancia es positiva si $\PnL>0$. El VaR se reporta como una cifra positiva de p\'erdida potencial.

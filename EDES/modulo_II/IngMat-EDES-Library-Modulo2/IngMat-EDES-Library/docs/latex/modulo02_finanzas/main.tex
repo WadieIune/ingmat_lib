@@ -1,0 +1,45 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts,mathtools}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\geometry{margin=2.5cm}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,language=Python}
+\setlist[itemize]{topsep=2pt,itemsep=2pt}
+\setlist[enumerate]{topsep=2pt,itemsep=2pt}
+
+\title{Modulo 2: Calculo estocastico para finanzas\\Resumen robusto y migracion de ejemplos Excel a Python}
+\author{IngMat Library}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section*{Uso del modulo}
+Este documento amplia la libreria inicial de EDAs/EDEs con un segundo bloque centrado en calculo estocastico para finanzas. La carpeta Python asociada es \texttt{src/calculo\_estocasticos\_finanzas/} y los ejemplos reproducibles estan en \texttt{examples/modulo02\_finanzas/}. El objetivo es trasladar las hojas Excel aportadas a scripts que puedan versionarse en Git, probarse y reutilizarse.
+
+\input{m02_01_procesos_discretos}
+\input{m02_02_procesos_continuos}
+\input{m02_03_integral_ito}
+\input{m02_04_finanzas_modelos}
+\input{m02_05_excel_a_python}
+
+\begin{thebibliography}{9}
+\bibitem{calculo} M. T. Martinez Bravo. \textit{Calculo estocastico}. MFC, 2022.
+\bibitem{discretos} M. T. Martinez Bravo. \textit{Procesos discretos}. MFC, 2022.
+\bibitem{continuos} M. T. Martinez Bravo. \textit{Procesos continuos}. MFC, 2022.
+\bibitem{vasicek} O. Vasicek. An equilibrium characterization of the term structure. \textit{Journal of Financial Economics}, 1977.
+\bibitem{oksendal} B. Oksendal. \textit{Stochastic Differential Equations}. Springer.
+\end{thebibliography}
+
+\end{document}

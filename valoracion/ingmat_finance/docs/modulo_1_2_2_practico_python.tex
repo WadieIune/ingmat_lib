@@ -1,0 +1,310 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,longtable,geometry,hyperref}
+\geometry{margin=2.5cm}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+
+\title{Módulo 1.2.2\\Implementación práctica en Python para valoración, carteras y riesgo de mercado}
+\author{IngMat-Library}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Objetivo del módulo}
+
+El módulo 1.2.2 transforma la base teórica del módulo 1.2.1 en una librería Python reutilizable. El propósito es que el estudiante pueda pasar de fórmulas y ejercicios analíticos a código mantenible, testeable y preparado para un repositorio GitHub.
+
+El alcance práctico queda organizado en cuatro bloques:
+
+\begin{enumerate}
+    \item valoración de derivados: payoffs, estrategias sintéticas, árboles binomiales, Black-Scholes, Black-76 y Monte Carlo;
+    \item procesos estocásticos y estimación: Wiener, movimiento browniano geométrico, estimadores MME, MMV y MMNP;
+    \item carteras: multiplicadores de Lagrange, frontera eficiente de Markowitz, cartera tangente, CML, SML y CAPM;
+    \item riesgo de mercado y series temporales: VaR, Expected Shortfall, backtesting, estrategias cuantitativas y descomposición modal empírica.
+\end{enumerate}
+
+\section{Estructura del repositorio}
+
+La librería queda organizada como sigue:
+
+\begin{verbatim}
+ingmat_finance_github/
+├── docs/
+│   ├── modulo_1_2_1.tex
+│   └── modulo_1_2_2_practico_python.tex
+├── notebooks/
+│   ├── originales/
+│   └── converted/
+├── src/ingmat_finance/
+│   ├── valuation/
+│   ├── stochastic/
+│   ├── portfolio/
+│   ├── risk/
+│   └── timeseries/
+├── examples/
+└── tests/
+\end{verbatim}
+
+\section{Mapa de integración de notebooks}
+
+\begin{longtable}{p{0.27\textwidth}p{0.32\textwidth}p{0.31\textwidth}}
+\toprule
+Notebook de origen & Módulos integrados & Ejemplos asociados \\
+\midrule
+\texttt{codigos\_Python\_tema2.ipynb} & \texttt{valuation.payoffs}, \texttt{valuation.strategies} & \texttt{10\_tema2\_estrategias\_sinteticas.py} \\
+\texttt{codigo\_tema4.ipynb} & \texttt{valuation.binomial} & \texttt{11\_tema4\_arbol\_binomial.py} \\
+\texttt{codigos\_tema5.ipynb}, \texttt{Tema5\_Sim\_Proceso\_Wiener.ipynb} & \texttt{stochastic.processes} & \texttt{12\_tema5\_6\_wiener\_lognormal\_estimacion.py} \\
+\texttt{codigos\_tema6\_clase9.ipynb} & \texttt{stochastic.estimation} & \texttt{12\_tema5\_6\_wiener\_lognormal\_estimacion.py} \\
+\texttt{codigos\_tema7.ipynb} & \texttt{valuation.black\_scholes} & \texttt{02\_black\_scholes\_monte\_carlo.py} \\
+\texttt{codigos\_tema8.ipynb}, \texttt{codigos\_tema9.ipynb} & \texttt{portfolio.markowitz} & \texttt{13\_tema8\_9\_markowitz.py} \\
+\texttt{codigos\_tema10vf.ipynb} & \texttt{portfolio.markowitz}, \texttt{portfolio.performance} & \texttt{14\_tema10\_capm\_cml.py} \\
+\texttt{Semana9\_Empirical\_Mode\_Decomposition.ipynb} & \texttt{timeseries.emd}, \texttt{timeseries.features} & \texttt{15\_emd\_timeseries\_features.py} \\
+Plantillas VaR de Excel & \texttt{risk.var}, \texttt{risk.bonds}, \texttt{risk.backtesting} & \texttt{01}--\texttt{07} \\
+\bottomrule
+\end{longtable}
+
+\section{Bloque de valoración}
+
+\subsection{Payoffs y estrategias sintéticas}
+
+Se implementan los payoffs básicos:
+
+\[
+C_T=(S_T-K)^+,
+\qquad
+P_T=(K-S_T)^+,
+\qquad
+F_T=S_T-K.
+\]
+
+También se incluyen las combinaciones sintéticas del tema 2:
+
+\[
+\text{Futuro largo} - \text{Call larga} = -\text{Put larga},
+\]
+
+\[
+\text{Futuro largo} + \text{Put larga} = \text{Call larga},
+\]
+
+\[
+\text{Call larga} - \text{Put larga} = \text{Forward largo}.
+\]
+
+Las funciones principales son \texttt{call\_payoff}, \texttt{put\_payoff}, \texttt{forward\_payoff}, \texttt{strategy\_table}, \texttt{covered\_call\_future}, \texttt{protective\_put\_long\_future} y \texttt{synthetic\_forward\_from\_options}.
+
+\subsection{Árboles binomiales}
+
+El módulo \texttt{valuation.binomial} implementa:
+
+\begin{itemize}
+    \item parámetros Cox-Ross-Rubinstein;
+    \item parámetros Jarrow-Rudd;
+    \item probabilidad neutral al riesgo;
+    \item árbol recombinante del subyacente;
+    \item inducción hacia atrás para opciones europeas y americanas;
+    \item fórmula binomial explícita;
+    \item simulación de sendas binomiales;
+    \item regla docente tipo Hull-White para estimar $u$ y $d$ desde retornos simples.
+\end{itemize}
+
+La probabilidad neutral al riesgo implementada es:
+
+\[
+q^*=\frac{e^{(r-q)\Delta t}-d}{u-d}.
+\]
+
+La valoración recursiva es:
+
+\[
+V_j=e^{-r\Delta t}\left(q^*V_{j+1}^{u}+(1-q^*)V_{j+1}^{d}\right).
+\]
+
+\subsection{Black-Scholes, Black-76 y Monte Carlo}
+
+Para opciones europeas sobre equity se implementa:
+
+\[
+C=S_0e^{-qT}\Phi(d_1)-Ke^{-rT}\Phi(d_2),
+\]
+
+\[
+P=Ke^{-rT}\Phi(-d_2)-S_0e^{-qT}\Phi(-d_1).
+\]
+
+Además, se incluyen griegas, opciones binarias, paridad put-call, aproximación docente de $\Phi(x)$ por Simpson, Black-76, Bachelier, Black desplazado, caplets, floorlets, FRAs y opciones FX.
+
+\section{Bloque de procesos estocásticos y estimación}
+
+\subsection{Proceso de Wiener}
+
+Se implementa la simulación de trayectorias del proceso de Wiener:
+
+\[
+W_{t_i}=W_{t_{i-1}}+\sqrt{\Delta t}Z_i,
+\qquad Z_i\sim N(0,1).
+\]
+
+\subsection{Movimiento browniano geométrico}
+
+El modelo lognormal se implementa como:
+
+\[
+S_t=S_0\exp\left[\left(\mu-\frac{1}{2}\sigma^2\right)t+\sigma W_t\right].
+\]
+
+El módulo incluye simulación de una o varias trayectorias, distribución terminal, media teórica, varianza teórica e intervalos centrales de confianza.
+
+\subsection{Estimadores}
+
+A partir de los precios $S_i$ se calculan log-retornos:
+
+\[
+U_i=\log\left(\frac{S_i}{S_{i-1}}\right).
+\]
+
+El estimador por momentos usa:
+
+\[
+\hat{\sigma}=\frac{s_U}{\sqrt{\Delta t}},
+\qquad
+\hat{\mu}=\frac{\bar U}{\Delta t}+\frac{1}{2}\hat{\sigma}^2.
+\]
+
+También se implementan una aproximación de máxima verosimilitud por Euler-Maruyama y un estimador no paramétrico basado en incrementos absolutos.
+
+\section{Bloque de carteras}
+
+\subsection{Problema cuadrático de Lagrange}
+
+El núcleo de Markowitz se implementa mediante:
+
+\[
+\min_w wCw^T
+\quad \text{sujeto a}\quad Bw=b.
+\]
+
+La solución por multiplicadores de Lagrange se encapsula en \texttt{lagrange\_quadratic}.
+
+\subsection{Cartera de mínima varianza}
+
+La cartera global de mínima varianza se calcula como:
+
+\[
+w^*=\frac{\mathbf{1}C^{-1}}{\mathbf{1}C^{-1}\mathbf{1}^T}.
+\]
+
+\subsection{Frontera eficiente}
+
+Para un retorno objetivo $\mu_0$ se resuelve:
+
+\[
+\min_w wCw^T,
+\qquad
+mw^T=\mu_0,
+\qquad
+\mathbf{1}w^T=1.
+\]
+
+\subsection{Cartera tangente, CML y CAPM}
+
+La cartera tangente se calcula como:
+
+\[
+w_M=\frac{(m-r_f\mathbf{1})C^{-1}}{(m-r_f\mathbf{1})C^{-1}\mathbf{1}^T}.
+\]
+
+La Capital Market Line se implementa como:
+
+\[
+\mu=r_f+\frac{\mu_M-r_f}{\sigma_M}\sigma.
+\]
+
+La Security Market Line se implementa como:
+
+\[
+E[R_i]=r_f+\beta_i(E[R_M]-r_f).
+\]
+
+\section{Bloque de riesgo de mercado}
+
+La capa \texttt{risk} incorpora las aplicaciones de VaR y riesgo de mercado:
+
+\begin{itemize}
+    \item VaR histórico;
+    \item Expected Shortfall o TailVaR;
+    \item VaR normal;
+    \item VaR t-Student;
+    \item simulación Monte Carlo normal;
+    \item VaR delta-normal;
+    \item VaR delta-gamma para opciones;
+    \item VaR de bonos por duración;
+    \item VaR por sensibilidades de curva;
+    \item backtesting con Kupiec y semáforo tipo Basilea.
+\end{itemize}
+
+\section{Bloque de series temporales y estrategias cuantitativas}
+
+\subsection{Backtesting de estrategias}
+
+Se incluye una estructura básica para estrategias sistemáticas:
+
+\begin{enumerate}
+    \item transformar precios en retornos;
+    \item generar una señal;
+    \item aplicar la señal a los retornos del activo;
+    \item descontar costes de transacción;
+    \item medir retorno anualizado, volatilidad, Sharpe, Calmar y drawdown.
+\end{enumerate}
+
+\subsection{Empirical Mode Decomposition}
+
+Se incorpora una implementación ligera de EMD para descomponer una serie temporal en funciones modales intrínsecas:
+
+\[
+x(t)=\sum_{k=1}^{m} IMF_k(t)+r(t).
+\]
+
+La implementación evita dependencias pesadas como \texttt{pyhht} o redes neuronales, pero mantiene la lógica docente del notebook: extracción de IMFs, construcción de retardos supervisados y cálculo de fase/frecuencia instantánea mediante transformada de Hilbert.
+
+\section{Ejecución}
+
+Instalación local:
+
+\begin{verbatim}
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+\end{verbatim}
+
+Ejemplos nuevos:
+
+\begin{verbatim}
+python examples/10_tema2_estrategias_sinteticas.py
+python examples/11_tema4_arbol_binomial.py
+python examples/12_tema5_6_wiener_lognormal_estimacion.py
+python examples/13_tema8_9_markowitz.py
+python examples/14_tema10_capm_cml.py
+python examples/15_emd_timeseries_features.py
+python examples/16_quant_strategy_backtest.py
+\end{verbatim}
+
+\section{Resultado esperado}
+
+Al finalizar el módulo 1.2.2, el estudiante debe poder:
+
+\begin{itemize}
+    \item reproducir los cálculos de clase sin depender de hojas Excel;
+    \item convertir notebooks exploratorios en funciones limpias y testeables;
+    \item valorar derivados por árboles, Black-Scholes, Black y Monte Carlo;
+    \item simular y calibrar modelos lognormales;
+    \item construir carteras de Markowitz y CAPM;
+    \item medir VaR, Expected Shortfall y backtesting;
+    \item generar bases supervisadas y señales cuantitativas para investigación posterior.
+\end{itemize}
+
+\end{document}

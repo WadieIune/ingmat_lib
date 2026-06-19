@@ -1,0 +1,46 @@
+\section{Integral de Ito, lema de Ito e identidades de calculo}
+
+\subsection{Procesos de Ito}
+Un proceso de Ito se escribe
+\[
+dX_t=a(t,X_t)dt+b(t,X_t)dW_t.
+\]
+En un intervalo pequeno, el incremento tiene media $a(t,X_t)dt$ y desviacion tipica $b(t,X_t)\sqrt{dt}$. Si la deriva es cero y se cumplen condiciones de integrabilidad, la parte de Ito es martingala.
+
+\subsection{Definicion operacional de la integral}
+Para un integrando adaptado $H_t$ de cuadrado integrable,
+\[
+\int_0^T H_t\,dW_t=\lim_{\|\Pi\|\to0}\sum_i H_{t_i}(W_{t_{i+1}}-W_{t_i})
+\]
+en media cuadratica. La regla de puntos izquierdos refleja que no se anticipa informacion futura.
+
+\subsection{Isometria de Ito}
+\[
+\mathbb E\left[\left(\int_0^T H_t\,dW_t\right)^2\right]
+=\mathbb E\left[\int_0^T H_t^2\,dt\right].
+\]
+Si $H_t$ es determinista, la integral es normal con media cero y varianza $\int_0^T H_t^2dt$.
+
+\subsection{Lema de Ito}
+Si $f\in C^{1,2}$ y $dX_t=a_tdt+b_tdW_t$, entonces
+\[
+df(t,X_t)=\left(f_t+a_tf_x+\frac12 b_t^2f_{xx}\right)dt+b_tf_xdW_t.
+\]
+Las reglas mnemotecnicas son $(dt)^2=0$, $dt\,dW_t=0$ y $(dW_t)^2=dt$.
+
+\subsection{Identidades utiles}
+\[
+\int_0^T W_t\,dW_t=\frac12(W_T^2-T),
+\qquad
+\int_0^T t\,dW_t\sim N\left(0,\frac{T^3}{3}\right).
+\]
+Ademas, usando Ito con $W_t^3$ y el producto $tW_t$,
+\[
+\int_0^t (W_s^2-s)\,dW_s=\frac13W_t^3-tW_t.
+\]
+
+\subsection{Scripts asociados}
+\begin{itemize}
+\item \texttt{m02\_05\_integrales\_ito.py}: histogramas y verificacion numerica de identidades.
+\item Funciones: \texttt{ito\_integral\_left}, \texttt{simulate\_integral\_t\_dW}, \texttt{simulate\_integral\_W\_dW}, \texttt{integral\_w2\_minus\_t\_identity}.
+\end{itemize}

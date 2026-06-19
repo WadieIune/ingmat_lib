@@ -1,0 +1,61 @@
+\appendix
+\section{Anexo A: f\'ormulas de Black-Scholes y griegas}
+
+Para acciones con dividendo continuo $q$:
+\begin{align}
+  d_1 &= \frac{\ln(S/K)+(r-q+\tfrac{1}{2}\sigma^2)T}{\sigma\sqrt{T}}, \\
+  d_2 &= d_1-\sigma\sqrt{T}, \\
+  C &= S e^{-qT}N(d_1)-K e^{-rT}N(d_2), \\
+  P &= K e^{-rT}N(-d_2)-S e^{-qT}N(-d_1).
+\end{align}
+
+Griegas principales:
+\begin{align}
+  \Delta_C &= e^{-qT}N(d_1), & \Delta_P &= e^{-qT}\left(N(d_1)-1\right), \\
+  \Gamma &= \frac{e^{-qT}\varphi(d_1)}{S\sigma\sqrt{T}}, &
+  \mathcal{V} &= S e^{-qT}\varphi(d_1)\sqrt{T}, \\
+  \rho_C &= KT e^{-rT}N(d_2), & \rho_P &= -KT e^{-rT}N(-d_2).
+\end{align}
+
+\section{Anexo B: Taylor aplicado a P\&L}
+
+Para $V=f(x)$ alrededor de $x_0$:
+\begin{equation}
+  f(x)\approx f(x_0)+f'(x_0)(x-x_0)+\frac{1}{2}f''(x_0)(x-x_0)^2.
+\end{equation}
+Para una cartera de opciones con varios factores:
+\begin{equation}
+  \Delta V \approx \nabla V^\top \Delta Z + \frac{1}{2}\Delta Z^\top H_V \Delta Z,
+\end{equation}
+donde $H_V$ es la matriz Hessiana de segundas derivadas. La versi\'on delta-gamma es un caso particular para un solo subyacente.
+
+\section{Anexo C: Cholesky y Monte Carlo}
+
+Si $\Sigma$ es una matriz de covarianzas definida positiva, existe una matriz triangular $L$ tal que
+\begin{equation}
+  \Sigma=LL^\top.
+\end{equation}
+Si $Z\sim\N(0,I)$, entonces
+\begin{equation}
+  X=\mu+LZ
+\end{equation}
+tiene distribuci\'on $\N(\mu,\Sigma)$. Esta propiedad permite simular retornos correlacionados.
+
+\section{Anexo D: glosario}
+
+\begin{longtable}{p{0.2\textwidth}p{0.7\textwidth}}
+\toprule
+T\'ermino & Definici\'on \\
+\midrule
+VaR & Cuantil de la distribuci\'on de p\'erdidas para un horizonte y confianza. \\
+ES & Media de p\'erdidas condicionada a superar el VaR. \\
+SVaR & VaR calculado con escenarios de una ventana de estr\'es. \\
+IRRBB & Riesgo de tipo de inter\'es del banking book. \\
+NII & Net Interest Income; margen financiero. \\
+EVE & Economic Value of Equity; valor actual neto de activos menos pasivos. \\
+LCR & Ratio de cobertura de liquidez a 30 d\'ias. \\
+NSFR & Ratio de financiaci\'on estable neta a un a\~no. \\
+HQLA & High Quality Liquid Assets; activos l\'iquidos de alta calidad. \\
+BPV / PV01 & Sensibilidad de precio a un movimiento de 1 punto b\'asico en tipos. \\
+\bottomrule
+\end{longtable}

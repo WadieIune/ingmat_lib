@@ -1,0 +1,45 @@
+\section{Tema 2: Preliminares de vectores aleatorios}
+
+\subsection{Objetivo}
+Los vectores aleatorios permiten modelar varias fuentes de incertidumbre simultáneamente, por ejemplo una condición inicial y dos parámetros de una EDA. El tema introduce densidad conjunta, marginalidad, independencia, covarianza y el método de transformación de vectores aleatorios.
+
+\subsection{Definición y densidad conjunta}
+Un vector aleatorio de dimensión \(n\) es \(\mathbf X=(X_1,\ldots,X_n):\Omega\to\mathbb R^n\). Si es continuo, su densidad conjunta \(f_{\mathbf X}\) verifica
+\[
+f_{\mathbf X}(\mathbf x)\ge 0,\qquad \int_{D(\mathbf X)} f_{\mathbf X}(\mathbf x)\,d\mathbf x=1.
+\]
+La distribución marginal de una componente se obtiene integrando la densidad conjunta respecto del resto de variables. Para \(\mathbf X=(X_1,X_2)\),
+\[
+f_{X_1}(x_1)=\int f_{X_1,X_2}(x_1,x_2)\,dx_2.
+\]
+
+\subsection{Independencia y covarianza}
+Las componentes son independientes si
+\[
+f_{X_1,\ldots,X_n}(x_1,\ldots,x_n)=\prod_{j=1}^n f_{X_j}(x_j).
+\]
+La covarianza cuantifica dependencia lineal:
+\[
+\operatorname{Cov}(X_i,X_j)=\mathbb E[(X_i-\mathbb E[X_i])(X_j-\mathbb E[X_j])].
+\]
+La matriz de covarianzas resume varianzas en la diagonal y covarianzas fuera de ella.
+
+\subsection{Transformación de vectores aleatorios}
+Sean \(\mathbf V=\mathbf r(\mathbf U)\), con \(\mathbf r:\mathbb R^n\to\mathbb R^n\) invertible, suficientemente regular, y \(\mathbf s=\mathbf r^{-1}\). Entonces
+\[
+f_{\mathbf V}(\mathbf v)=f_{\mathbf U}(\mathbf s(\mathbf v))\,\left|\det\left(\frac{\partial \mathbf s}{\partial \mathbf v}\right)\right|.
+\]
+Este resultado será central para calcular densidades de soluciones de EDAs.
+
+\subsection{Ejemplo: suma de exponenciales}
+Si \(X_1,X_2\) son independientes \(\operatorname{Exp}(\lambda)\), al tomar \(V_1=X_1+X_2\), \(V_2=X_2\), se obtiene
+\[
+f_{X_1+X_2}(x)=\lambda^2 x e^{-\lambda x},\qquad x>0,
+\]
+es decir una Gamma de forma 2 y tasa \(\lambda\).
+
+\subsection{Script asociado}
+\begin{itemize}
+\item \texttt{examples/tema02\_vectores.py}: estima por Monte Carlo la suma de dos exponenciales y la compara con la densidad Gamma teórica.
+\item Función de librería: \texttt{covariance\_matrix}.
+\end{itemize}

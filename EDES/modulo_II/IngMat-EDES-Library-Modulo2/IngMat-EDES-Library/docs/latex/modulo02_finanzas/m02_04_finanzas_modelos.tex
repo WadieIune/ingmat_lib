@@ -1,0 +1,66 @@
+\section{Modelos financieros continuos}
+
+\subsection{Movimiento Browniano geometrico}
+Bajo el modelo
+\[
+dS_t=\mu S_tdt+\sigma S_tdW_t,
+\]
+la solucion correcta es
+\[
+S_t=S_0\exp\left((\mu-\tfrac12\sigma^2)t+\sigma W_t\right).
+\]
+El termino $-\sigma^2/2$ aparece por el lema de Ito aplicado a $\log S_t$.
+
+\subsection{Black-Scholes y medida riesgo-neutral}
+En valoracion riesgo-neutral se sustituye la rentabilidad esperada por el tipo sin riesgo $r$:
+\[
+dS_t=rS_tdt+\sigma S_tdW_t^Q.
+\]
+El precio de un payoff $\Phi(S_T)$ es
+\[
+V_0=e^{-rT}\mathbb E^Q[\Phi(S_T)].
+\]
+Para una call europea sin dividendos:
+\[
+C_0=S_0N(d_1)-Ke^{-rT}N(d_2),
+\quad
+ d_1=\frac{\log(S_0/K)+(r+\sigma^2/2)T}{\sigma\sqrt T},
+\quad d_2=d_1-\sigma\sqrt T.
+\]
+
+\subsection{Girsanov}
+El teorema de Girsanov permite cambiar la medida de probabilidad para eliminar o modificar la deriva. Para un cambio constante $\theta$,
+\[
+\frac{dQ}{dP}=\exp\left(-\theta W_T-\frac12\theta^2T\right),
+\qquad W_t^Q=W_t+\theta t.
+\]
+Esta idea es la base de la medida riesgo-neutral.
+
+\subsection{Modelo de Heston}
+El ejercicio continuo de examen plantea el sistema
+\[
+\begin{aligned}
+dS_t&=rS_tdt+\sqrt{V_t}S_tdW_t^{(1)},\\
+dV_t&=(a-bV_t)dt+\sigma\sqrt{V_t}dW_t^{(2)},
+\end{aligned}
+\]
+con correlacion $\rho$ entre los Brownianos. En Python se implementa con Euler y truncamiento completo para evitar varianzas negativas.
+
+\subsection{Modelo de Vasicek}
+El modelo de tipos con reversion a la media es
+\[
+dr_t=\alpha(r_e-r_t)dt+\sigma dW_t.
+\]
+Su solucion es normal:
+\[
+r_t\sim N\left(r_e+(r_0-r_e)e^{-\alpha t},\frac{\sigma^2}{2\alpha}(1-e^{-2\alpha t})\right).
+\]
+La transicion exacta permite estimar $\alpha,r_e,\sigma$ por maxima verosimilitud.
+
+\subsection{Scripts asociados}
+\begin{itemize}
+\item \texttt{m02\_06\_black\_scholes\_girsanov.py}: Black-Scholes y densidad de Girsanov.
+\item \texttt{m02\_07\_heston\_call.py}: precio Monte Carlo de call europea bajo Heston.
+\item \texttt{m02\_08\_vasicek\_mle.py}: simulacion exacta y ajuste por maxima verosimilitud.
+\item Funciones: \texttt{black\_scholes\_call}, \texttt{heston\_call\_mc}, \texttt{simulate\_vasicek\_exact}, \texttt{fit\_vasicek\_mle}.
+\end{itemize}

@@ -1,0 +1,52 @@
+\section{Tema 10: Modelización real mediante EDEs. Modelo de Vasicek}
+
+\subsection{Objetivo}
+El modelo de Vasicek describe tipos de interés con reversión a la media. Es una aplicación directa de las EDEs y del cálculo de momentos mediante Itô.
+
+\subsection{Modelo determinista}
+El modelo base es
+\[
+r'(t)=\alpha(r_e-r(t)),\qquad r(0)=r_0,
+\]
+con solución
+\[
+r(t)=r_e+(r_0-r_e)e^{-\alpha t}.
+\]
+El parámetro \(r_e\) es el nivel de equilibrio y \(\alpha>0\) la velocidad de convergencia.
+
+\subsection{Modelo estocástico}
+Al introducir ruido blanco en el equilibrio se obtiene
+\[
+dr(t)=\alpha(r_e-r(t))dt+\sigma dW(t),\qquad \alpha,\sigma>0.
+\]
+Es un proceso de Ornstein-Uhlenbeck. Su solución es
+\[
+r(t)=r_e+(r_0-r_e)e^{-\alpha t}+\sigma e^{-\alpha t}\int_0^t e^{\alpha s}dW(s).
+\]
+
+\subsection{Momentos y distribución}
+Como la integral estocástica es gaussiana,
+\[
+r(t)\sim N\left(r_e+(r_0-r_e)e^{-\alpha t},\frac{\sigma^2}{2\alpha}(1-e^{-2\alpha t})\right).
+\]
+Por tanto,
+\[
+\mathbb E[r(t)]=r_e+(r_0-r_e)e^{-\alpha t},
+\qquad
+\operatorname{Var}(r(t))=\frac{\sigma^2}{2\alpha}(1-e^{-2\alpha t}).
+\]
+A largo plazo, \(\mathbb E[r(t)]\to r_e\) y \(\operatorname{Var}(r(t))\to \sigma^2/(2\alpha)\).
+
+\subsection{Máxima verosimilitud}
+Para datos \(r_0,\ldots,r_N\) separados por \(\Delta t\), las transiciones son
+\[
+r_i\mid r_{i-1}\sim N\left(r_e+(r_{i-1}-r_e)e^{-\alpha\Delta t},
+\frac{\sigma^2}{2\alpha}(1-e^{-2\alpha\Delta t})\right).
+\]
+La log-verosimilitud se construye multiplicando estas densidades condicionales. En la práctica se minimiza la log-verosimilitud negativa.
+
+\subsection{Script asociado}
+\begin{itemize}
+\item \texttt{examples/tema10\_vasicek.py}: simula trayectorias exactas, representa media e intervalos \(\pm2\) desviaciones típicas y ajusta parámetros por MLE sobre una trayectoria sintética.
+\item Funciones de librería: \texttt{vasicek\_exact\_path}, \texttt{vasicek\_moments}, \texttt{fit\_vasicek\_mle}.
+\end{itemize}

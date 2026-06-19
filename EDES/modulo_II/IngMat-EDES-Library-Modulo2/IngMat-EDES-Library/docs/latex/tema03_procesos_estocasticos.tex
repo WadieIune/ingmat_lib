@@ -1,0 +1,49 @@
+\section{Tema 3: Procesos estocásticos}
+
+\subsection{Objetivo}
+Un proceso estocástico (PE) es una familia de variables aleatorias indexada normalmente por el tiempo. Es el objeto natural para describir soluciones aleatorias y estocásticas.
+
+\subsection{Definición}
+Un PE es \(\{X(t):t\in T\}\), donde \(X(t)\) es una VA para cada \(t\). Puede verse como \(X(t,\omega)\): fijando \(\omega\) se obtiene una trayectoria; fijando \(t\) se obtiene una VA.
+
+Para \(t_1,\ldots,t_n\), la \(n\)-FDP de un PE continuo es la densidad conjunta del vector \((X(t_1),\ldots,X(t_n))\).
+
+\subsection{Características}
+La media, varianza, covarianza y correlación son funciones deterministas:
+\[
+\mu_X(t)=\mathbb E[X(t)],\quad \sigma_X^2(t)=\operatorname{Var}(X(t)),
+\]
+\[
+\operatorname{Cov}_X(t,s)=\operatorname{Cov}(X(t),X(s)),\quad
+\Gamma_X(t,s)=\mathbb E[X(t)X(s)].
+\]
+Se cumple
+\[
+\operatorname{Cov}_X(t,s)=\Gamma_X(t,s)-\mu_X(t)\mu_X(s).
+\]
+
+\subsection{Estacionariedad e incrementos}
+Un PE es estrictamente estacionario si sus distribuciones finito-dimensionales no cambian por traslaciones temporales. Es débilmente estacionario si la media es constante y la covarianza depende solo del retardo. Tiene incrementos estacionarios si la ley de \(X(t+h)-X(t)\) depende solo de \(h\), e incrementos independientes si incrementos sobre intervalos disjuntos son independientes.
+
+\subsection{Proceso de Wiener}
+El proceso de Wiener \(W(t)\) cumple \(W(0)=0\), tiene incrementos independientes, estacionarios y gaussianos:
+\[
+W(t)-W(s)\sim N(0,t-s),\qquad t>s.
+\]
+Así,
+\[
+W(t)\sim N(0,t),\qquad \operatorname{Cov}(W(t),W(s))=\min(t,s).
+\]
+
+\subsection{Proceso de Poisson}
+El proceso de Poisson homogéneo \(N(t)\) con tasa \(\lambda\) cuenta eventos raros:
+\[
+N(t)\sim \operatorname{Poisson}(\lambda t),\qquad
+\mathbb E[N(t)]=\operatorname{Var}(N(t))=\lambda t.
+\]
+
+\subsection{Script asociado}
+\begin{itemize}
+\item \texttt{examples/tema03\_wiener\_poisson.py}: simula trayectorias de Wiener, Poisson homogéneo y Poisson no homogéneo por thinning.
+\item Funciones de librería: \texttt{simulate\_wiener}, \texttt{simulate\_poisson\_homogeneous}, \texttt{simulate\_poisson\_nonhomogeneous}.
+\end{itemize}

@@ -1,0 +1,255 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath,amssymb,booktabs,longtable,geometry,hyperref}
+\geometry{margin=2.5cm}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+
+\title{Appendix de valoraci\'on avanzada\\Black-Scholes, CRR, Heston, Merton Jump, griegas y volatility smile}
+\author{IngMat-Library}
+\date{Versi\'on 0.3.0}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\PhiN}{\Phi}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Este appendix ampl\'ia la capa \texttt{ingmat\_finance/valuation/}. La revisi\'on del repositorio confirma que ya estaban implementados Black-Scholes, Black-76, Bachelier, \textit{shifted Black}, opciones FX, caplets/floorlets, \`arbol binomial CRR/Jarrow--Rudd y griegas b\'asicas de Black-Scholes. Se incorporan como extensi\'on Heston, Merton Jump Diffusion, griegas num\'ericas y herramientas de sonrisa de volatilidad con ajuste SVI raw.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\appendix
+
+\section{Mapa de cobertura de la capa \texttt{valuation}}
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+Bloque & Estado anterior & Acci\'on & M\'odulo Python \\
+\midrule
+Black-Scholes equity & Incluido & Se mantiene & \texttt{black\_scholes.py} \\
+Binomial CRR & Incluido & Se mantiene & \texttt{binomial.py} \\
+Jarrow--Rudd & Incluido & Se mantiene & \texttt{binomial.py} \\
+Black-76 & Incluido & Se mantiene & \texttt{black.py} \\
+Bachelier/normal & Incluido & Se mantiene & \texttt{black.py} \\
+Shifted Black & Incluido & Se mantiene & \texttt{black.py} \\
+FX option Black & Incluido & Se mantiene & \texttt{black.py} \\
+Caplets/floorlets & Incluido & Se mantiene & \texttt{black.py} \\
+Griegas Black-Scholes & Incluido & Se ampl\'ia & \texttt{black\_scholes.py}, \texttt{greeks.py} \\
+Heston & No incluido & Nuevo & \texttt{heston.py} \\
+Merton Jump Diffusion & No incluido & Nuevo & \texttt{merton\_jump.py} \\
+Volatility smile / SVI & Parcial & Nuevo & \texttt{vol\_smile.py} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La base conceptual sigue el marco de valoraci\'on por numerario y martingala: si un derivado paga $X_T$ en $T$, el modelo de valoraci\'on certificado calcula
+\[
+X_0=N(0)\,\E^{\Q}\left[\frac{X_T}{N(T)}\right].
+\]
+En equity con cuenta bancaria como numerario, esto conduce a $V_0=e^{-rT}\E^{\Q}[X_T]$. El marco Black de mercado utiliza esta idea para traducir precios en volatilidades y volatilidades en precios.
+
+\section{Black-Scholes y griegas}
+
+Para una opci\'on europea sobre un subyacente con dividend yield continuo $q$:
+\[
+C=S_0e^{-qT}\PhiN(d_1)-Ke^{-rT}\PhiN(d_2),
+\qquad
+P=Ke^{-rT}\PhiN(-d_2)-S_0e^{-qT}\PhiN(-d_1),
+\]
+con
+\[
+d_1=\frac{\ln(S_0/K)+(r-q+\frac{1}{2}\sigma^2)T}{\sigma\sqrt{T}},
+\qquad d_2=d_1-\sigma\sqrt{T}.
+\]
+
+Las griegas anal\'iticas principales son:
+\[
+\Delta_{call}=e^{-qT}\PhiN(d_1),
+\qquad
+\Delta_{put}=e^{-qT}\left(\PhiN(d_1)-1\right),
+\]
+\[
+\Gamma=\frac{e^{-qT}\phi(d_1)}{S_0\sigma\sqrt{T}},
+\qquad
+\mathcal{V}=S_0e^{-qT}\phi(d_1)\sqrt{T},
+\]
+\[
+\rho_{call}=KT e^{-rT}\PhiN(d_2),
+\qquad
+\rho_{put}=-KT e^{-rT}\PhiN(-d_2).
+\]
+
+El m\'odulo \texttt{greeks.py} a\~nade una interfaz com\'un para griegas anal\'iticas y griegas por diferencias finitas. Las diferencias finitas son \'utiles para modelos sin f\'ormulas cerradas de sensibilidad, como Heston o Merton Jump.
+
+\section{\'Arbol binomial CRR}
+
+En el \'arbol Cox--Ross--Rubinstein se fija
+\[
+u=e^{\sigma\sqrt{\Delta t}},\qquad d=e^{-\sigma\sqrt{\Delta t}},\qquad
+q^*=\frac{e^{(r-q)\Delta t}-d}{u-d}.
+\]
+
+El valor de una opci\'on europea se obtiene por inducci\'on hacia atr\'as:
+\[
+V_j=e^{-r\Delta t}\left(q^*V_{j+1}^{u}+(1-q^*)V_{j+1}^{d}\right),
+\]
+o por suma terminal:
+\[
+V_0=e^{-rT}\sum_{k=0}^{N}\binom{N}{k}(q^*)^k(1-q^*)^{N-k}f(S_0u^kd^{N-k}).
+\]
+
+El m\'odulo \texttt{binomial.py} conserva CRR, Jarrow--Rudd, valoraci\'on europea/americana, \`arbol de valores, simulaci\'on en \`arbol y delta inicial.
+
+\section{Modelo Heston}
+
+Black-Scholes asume volatilidad constante. Heston introduce volatilidad estoc\'astica mediante una varianza $v_t$ con reversi\'on a la media:
+\[
+\dd S_t=(r-q)S_t\dd t+\sqrt{v_t}S_t\dd W_t^{(1)},
+\]
+\[
+\dd v_t=\kappa(\theta-v_t)\dd t+\xi\sqrt{v_t}\dd W_t^{(2)},
+\qquad
+\dd W_t^{(1)}\dd W_t^{(2)}=\rho\dd t.
+\]
+
+Los par\'ametros son:
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Par\'ametro & Interpretaci\'on \\
+\midrule
+$v_0$ & varianza inicial \\
+$\kappa$ & velocidad de reversi\'on a la media \\
+$\theta$ & varianza de largo plazo \\
+$\xi$ & volatilidad de la volatilidad \\
+$\rho$ & correlaci\'on entre precio y varianza \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La condici\'on de Feller cl\'asica es
+\[
+2\kappa\theta \geq \xi^2.
+\]
+No es estrictamente necesaria para poder valorar, pero ayuda a mantener la varianza alejada de cero en la din\'amica CIR.
+
+La implementaci\'on utiliza la funci\'on caracter\'istica afin de $\log S_T$ y calcula
+\[
+C=S_0e^{-qT}P_1-Ke^{-rT}P_2,
+\]
+con $P_1$ y $P_2$ obtenidas por integraci\'on Fourier. En Python se expone mediante:
+\begin{verbatim}
+from ingmat_finance.valuation import HestonParameters, heston_price
+
+params = HestonParameters(v0=0.04, kappa=1.5, theta=0.04,
+                          vol_of_vol=0.45, rho=-0.65)
+price = heston_price(100, 100, 0.03, 1.0, params,
+                     dividend_yield=0.01, option_type="call")
+\end{verbatim}
+
+\section{Modelo Merton Jump Diffusion}
+
+Merton Jump Diffusion extiende el movimiento browniano geom\'etrico incorporando saltos lognormales:
+\[
+\frac{\dd S_t}{S_{t^-}}=(r-q-\lambda\kappa_J)\dd t+\sigma\dd W_t+(J-1)\dd N_t,
+\]
+con $N_t$ proceso Poisson de intensidad $\lambda$, $J=e^Y$, $Y\sim N(\mu_J,\sigma_J^2)$ y
+\[
+\kappa_J=\E[J-1]=e^{\mu_J+\frac{1}{2}\sigma_J^2}-1.
+\]
+
+Condicionando al n\'umero de saltos $N_T=n$, el precio se calcula como una mezcla Poisson de precios Black-Scholes:
+\[
+V_0=\sum_{n=0}^{\infty}p_n\,V^{BS}\left(S_0e^{n\mu_J+\frac{1}{2}n\sigma_J^2-\lambda\kappa_JT},K,r,T,
+\sqrt{\sigma^2+\frac{n\sigma_J^2}{T}}\right),
+\]
+\[
+p_n=e^{-\lambda T}\frac{(\lambda T)^n}{n!}.
+\]
+
+En Python:
+\begin{verbatim}
+from ingmat_finance.valuation import MertonJumpParameters, merton_jump_price
+
+params = MertonJumpParameters(volatility=0.18, lambda_jump=0.40,
+                              jump_mean=-0.08, jump_vol=0.22)
+price = merton_jump_price(100, 100, 0.03, 1.0, params,
+                          dividend_yield=0.01, option_type="call")
+\end{verbatim}
+
+\section{Volatility smile e inversi\'on de volatilidad impl\'icita}
+
+La volatilidad impl\'icita es el valor de $\sigma$ que hace que una f\'ormula de referencia, normalmente Black-Scholes o Black-76, reproduzca un precio de mercado:
+\[
+V^{modelo}(\sigma_{imp})=V^{mkt}.
+\]
+
+La sonrisa de volatilidad es la funci\'on que relaciona strike o log-moneyness con volatilidad impl\'icita. Usando el forward
+\[
+F_0=S_0e^{(r-q)T},
+\qquad
+k=\ln\left(\frac{K}{F_0}\right),
+\]
+se construye una tabla con $K$, $k$, precio, volatilidad impl\'icita y varianza total.
+
+El appendix incorpora SVI raw como primer ajuste param\'etrico:
+\[
+w(k)=a+b\left[\rho(k-m)+\sqrt{(k-m)^2+\sigma_{SVI}^2}\right],
+\]
+con $w(k)=\sigma_{imp}^2(k)T$.
+
+Ejemplo:
+\begin{verbatim}
+from ingmat_finance.valuation import implied_volatility_smile, fit_svi_raw
+
+smile = implied_volatility_smile(prices, strikes, spot=100,
+                                 rate=0.03, expiry=1.0,
+                                 dividend_yield=0.01,
+                                 option_type="call")
+params, fitted = fit_svi_raw(smile["log_moneyness"],
+                             smile["implied_volatility"], expiry=1.0)
+\end{verbatim}
+
+\section{Relaci\'on con VaR y riesgo de mercado}
+
+La extensi\'on de \texttt{valuation/} es relevante para el bloque de riesgo porque el valor de una cartera con opciones depende de factores de riesgo no lineales: spot, volatilidad impl\'icita, tipos, tiempo a vencimiento y, en modelos avanzados, varianza, intensidad de saltos o correlaci\'on. Las griegas permiten construir aproximaciones delta, delta-gamma y escenarios de VaR sobre carteras de derivados.
+
+\section{Checklist para mantenimiento}
+
+\begin{center}
+\begin{tabular}{lp{9cm}}
+\toprule
+Elemento & Prueba recomendada \\
+\midrule
+Black-Scholes & paridad put-call y comparaci\'on con valores cerrados \\
+CRR & convergencia a Black-Scholes al aumentar pasos \\
+Heston & convergencia a Black-Scholes cuando $\xi\to 0$ y $v_0=\theta=\sigma^2$ \\
+Merton Jump & convergencia a Black-Scholes cuando $\lambda=0$ \\
+Griegas & comparaci\'on anal\'itica vs diferencias finitas \\
+Vol smile & recuperaci\'on de volatilidad plana desde precios Black-Scholes \\
+SVI & varianza total positiva y error de ajuste razonable \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{blackscholes} Black, F. and Scholes, M. (1973). The Pricing of Options and Corporate Liabilities.
+\bibitem{crr} Cox, J., Ross, S. and Rubinstein, M. (1979). Option Pricing: A Simplified Approach.
+\bibitem{heston} Heston, S. (1993). A Closed-Form Solution for Options with Stochastic Volatility.
+\bibitem{merton} Merton, R. (1976). Option Pricing When Underlying Stock Returns Are Discontinuous.
+\bibitem{svi} Gatheral, J. (2004). A parsimonious arbitrage-free implied volatility parameterization with application to the valuation of volatility derivatives.
+\bibitem{afi-black} Afi Escuela de Finanzas (2022). \emph{Modelizaci\'on Black. Modelos est\'andar}.
+\bibitem{afi-arboles} Afi Escuela de Finanzas (2022). \emph{Valoraci\'on: modelos discretos. \`Arboles}.
+\bibitem{afi-riesgo} Afi Escuela de Finanzas (2022). \emph{Introducci\'on al an\'alisis de riesgos. Riesgo de mercado}.
+\end{thebibliography}
+
+\end{document}

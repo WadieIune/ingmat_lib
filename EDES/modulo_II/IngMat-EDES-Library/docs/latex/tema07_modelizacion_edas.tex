@@ -1,0 +1,50 @@
+\section{Tema 7: Modelización de problemas reales mediante EDAs}
+
+\subsection{Objetivo}
+El tema integra la teoría de EDAs en un problema aplicado: modelos epidemiológicos tipo SIS con parámetros aleatorios y su uso para describir fenómenos sociales como el consumo de tabaco.
+
+\subsection{Modelo SIS}
+El modelo básico separa la población en susceptibles \(S(t)\) e infectados \(I(t)\):
+\[
+\begin{cases}
+S'(t)=-\beta S(t)I(t)+\gamma I(t),\\
+I'(t)=\beta S(t)I(t)-\gamma I(t),
+\end{cases}
+\qquad S(t)+I(t)=1.
+\]
+Al reducir a susceptibles,
+\[
+S'(t)=\beta S(t)^2-(\gamma+\beta)S(t)+\gamma,
+\qquad S(0)=S_0.
+\]
+Si \(S_0,\gamma,\beta\) son variables aleatorias, la solución es un PE.
+
+\subsection{Solución}
+La solución cerrada es
+\[
+S(t)=\frac{\gamma(1-S_0)+(S_0\beta-\gamma)e^{(\gamma-\beta)t}}
+{\beta(1-S_0)+(S_0\beta-\gamma)e^{(\gamma-\beta)t}}.
+\]
+La densidad de \(S(t)\) se obtiene por transformación de vectores aleatorios tomando
+\(\mathbf U=(S_0,\gamma,\beta)\) y \(\mathbf V=(S(t),\gamma,\beta)\), y marginalizando respecto de \(\gamma,\beta\).
+
+\subsection{Momentos e intervalos}
+Una vez conocida o aproximada \(f_1(s,t)\),
+\[
+\mu_S(t)=\int_0^1 s f_1(s,t)\,ds,
+\qquad
+\sigma_S^2(t)=\int_0^1 s^2 f_1(s,t)\,ds-\mu_S(t)^2.
+\]
+Los intervalos de confianza se calculan por cuantiles de la densidad o mediante aproximaciones \(\mu_S(t)\pm 2\sigma_S(t)\).
+
+\subsection{Número básico de reproducción}
+\[
+R_0=\frac{\beta}{\gamma}.
+\]
+Si \(R_0<1\), la infección desaparece; si \(R_0>1\), se propaga. En el caso aleatorio interesa estimar \(P(R_0<1)\).
+
+\subsection{Script asociado}
+\begin{itemize}
+\item \texttt{examples/tema07\_sis\_aleatorio.py}: simula \(S(t)\) e \(I(t)\) con parámetros aleatorios y estima \(P(R_0<1)\).
+\item Funciones de librería: \texttt{sis\_solution}, \texttt{sis\_monte\_carlo}, \texttt{basic\_reproduction\_number}.
+\end{itemize}

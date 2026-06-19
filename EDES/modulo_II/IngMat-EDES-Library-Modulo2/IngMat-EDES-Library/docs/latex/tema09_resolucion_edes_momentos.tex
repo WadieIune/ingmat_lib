@@ -1,0 +1,51 @@
+\section{Tema 9: Resolución de EDEs y cálculo de momentos}
+
+\subsection{Objetivo}
+Este tema enlaza la teoría de Itô con métodos de resolución exacta o numérica de EDEs y con el cálculo de momentos. Aunque no se aportó un apunte completo de este tema, se mantiene la estructura natural de la asignatura: resolver EDEs, estimar momentos y validar resultados con simulación.
+
+\subsection{Movimiento Browniano geométrico}
+La EDE
+\[
+dS(t)=\mu S(t)dt+\sigma S(t)dW(t),\qquad S(0)=S_0,
+\]
+se resuelve con el cambio \(Y(t)=\log S(t)\). Por Itô,
+\[
+dY(t)=\left(\mu-\frac12\sigma^2\right)dt+\sigma dW(t),
+\]
+y por tanto
+\[
+S(t)=S_0\exp\left\{\left(\mu-\frac12\sigma^2\right)t+\sigma W(t)\right\}.
+\]
+Sus momentos son
+\[
+\mathbb E[S(t)]=S_0e^{\mu t},
+\qquad
+\operatorname{Var}(S(t))=S_0^2e^{2\mu t}\left(e^{\sigma^2t}-1\right).
+\]
+
+\subsection{Euler-Maruyama}
+Para
+\[
+dX(t)=f(t,X(t))dt+g(t,X(t))dW(t),
+\]
+la discretización con paso \(\Delta t\) es
+\[
+X_{j+1}=X_j+f(t_j,X_j)\Delta t+g(t_j,X_j)\Delta W_j,
+\qquad \Delta W_j\sim N(0,\Delta t).
+\]
+Este método es el punto de partida para resolver EDEs sin solución cerrada.
+
+\subsection{Estimación de momentos}
+Con \(M\) trayectorias simuladas,
+\[
+\widehat m(t_j)=\frac1M\sum_{i=1}^M X_j^{(i)},
+\qquad
+\widehat v(t_j)=\frac1{M-1}\sum_{i=1}^M (X_j^{(i)}-\widehat m(t_j))^2.
+\]
+Comparar estos estimadores con fórmulas exactas permite validar el esquema.
+
+\subsection{Script asociado}
+\begin{itemize}
+\item \texttt{examples/tema09\_euler\_maruyama.py}: simula un movimiento Browniano geométrico con Euler-Maruyama y compara media y varianza con los momentos exactos.
+\item Funciones de librería: \texttt{euler\_maruyama}, \texttt{geometric\_brownian\_moments}, \texttt{geometric\_brownian\_exact}.
+\end{itemize}
